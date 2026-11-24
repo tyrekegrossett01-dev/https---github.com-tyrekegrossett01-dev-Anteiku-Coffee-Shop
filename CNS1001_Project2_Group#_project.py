@@ -5,7 +5,7 @@ Anteiku Coffee Shop Management System - program entry point.
 Group members:
     Tyreke Grossett  - validation.py, storage.py (users/menu), accounts.py,
                        menu_manager.py, gui.py (all screens)
-    Courtney Welsh   - storage.py (sales), orders.py, inventory.py,
+    Courtney Welch   - storage.py (sales), orders.py, inventory.py,
                        reports.py, this entry point
 
 Run THIS file to start the program. All the modules must stay together in
