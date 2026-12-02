@@ -1,42 +1,200 @@
+
 """
-inventory.py - inventory management logic (Courtney).
+ANTEIKU COFFEE SHOP MANAGEMENT SYSTEM
+inventory.py
 
-Stock lives with each product in storage.menu_items. Selling reduces it
-(see orders.checkout); this module reports stock levels and restocks.
-
-Functions in this file:
-    stock_lines()          - every product's stock, flagged LOW / OUT OF STOCK
-    restock(name, amount)  - add stock to a product and save the menu
+Handles inventory records, restocking,
+stock deductions and low-stock monitoring.
 """
 
-import storage
+import csv
+import os
 
-# A constant (CAPITAL letters = never changes while the program runs).
-# To change the warning level later, change this one number.
-LOW_STOCK_LEVEL = 5  # at or below this, a product is flagged for restocking
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+INVENTORY_FILE = os.path.join(BASE_DIR, "inventory.csv")
 
 
-def stock_lines():
-    """Return every product's stock as display strings, flagging low
-    and out-of-stock products."""
-    lines = []
-    for name, info in storage.menu_items.items():
-        # if / elif / else checks the conditions IN ORDER and runs only the
-        # first one that is true. Zero is checked first - otherwise 0 would
-        # also match "<= 5" and show LOW instead of OUT OF STOCK.
-        if info["stock"] == 0:
-            status = "  << OUT OF STOCK"
-        elif info["stock"] <= LOW_STOCK_LEVEL:
-            status = "  << LOW - restock soon"
+def load_inventory():
+    """Load inventory records from the CSV file."""
+
+    inventory = {}
+
+    if not os.path.exists(INVENTORY_FILE):
+        return inventory
+
+    with open(INVENTORY_FILE, "r", newline="", encoding="utf-8") as file:
+        reader = csv.DictReader(file)
+
+        for row in reader:
+            product_id = row["id"]
+
+            inventory[product_id] = {
+                "quantity": int(row["quantity"]),
+                "reorder_level": int(row["reorder_level"])
+            }
+
+    return inventory
+
+
+def save_inventory(inventory):
+    """Save inventory records to the CSV file."""
+
+    with open(INVENTORY_FILE, "w", newline="", encoding="utf-8") as file:
+        fieldnames = ["id", "quantity", "reorder_level"]
+
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+        writer.writeheader()
+
+        for product_id, details in inventory.items():
+            writer.writerow({
+                "id": product_id,
+                "quantity": details["quantity"],
+                "reorder_level": details["reorder_level"]
+            })
+
+
+def restock(inventory, product_id, amount):
+    """Increase the stock quantity of a product."""
+
+    if product_id not in inventory:
+        raise ValueError("Product ID does not exist.")
+
+    if not isinstance(amount, int) or amount <= 0:
+        raise ValueError("Enter a positive whole number.")
+
+    inventory[product_id]["quantity"] += amount
+
+    save_inventory(inventory)
+
+    return inventory[product_id]["quantity"]
+
+
+def deduct_stock(inventory, order_items):
+    """Deduct stock after a successful payment."""
+
+    # Check every item before changing any stock.
+    for item in order_items:
+        product_id = item["id"]
+        quantity = item["quantity"]
+
+        if product_id not in inventory:
+            raise ValueError(f"Product {product_id} not found.")
+
+        if not isinstance(quantity, int) or quantity <= 0:
+            raise ValueError("Order quantity must be positive.")
+
+        if inventory[product_id]["quantity"] < quantity:
+            raise ValueError(
+                f"Insufficient stock for {product_id}."
+            )
+
+    # Deduct stock after all checks pass.
+    for item in order_items:
+        product_id = item["id"]
+        quantity = item["quantity"]
+
+        inventory[product_id]["quantity"] -= quantity
+
+    save_inventory(inventory)
+
+
+def low_stock_items(inventory):
+    """Return products at or below their reorder level."""
+
+    low_stock = {}
+
+    for product_id, details in inventory.items():
+        if details["quantity"] <= details["reorder_level"]:
+            low_stock[product_id] = details
+
+    return low_stock
+
+
+def inventory_report():
+    """Display the inventory and low-stock report."""
+
+    inventory = load_inventory()
+
+    print("\n========== ANTEIKU INVENTORY ==========")
+    print(f"{'Product ID':<15}{'Quantity':<15}{'Reorder Level':<15}")
+    print("-" * 45)
+
+    if not inventory:
+        print("No inventory records found.")
+        return
+
+    for product_id, details in inventory.items():
+        print(
+            f"{product_id:<15}"
+            f"{details['quantity']:<15}"
+            f"{details['reorder_level']:<15}"
+        )
+
+    print("\n========== LOW STOCK ALERT ==========")
+
+    low_stock = low_stock_items(inventory)
+
+    if not low_stock:
+        print("No products currently require restocking.")
+    else:
+        for product_id, details in low_stock.items():
+            print(
+                f"{product_id}: {details['quantity']} units remaining "
+                f"(Reorder level: {details['reorder_level']})"
+            )
+
+
+def manage_inventory():
+    """Provide a simple terminal inventory management menu."""
+
+    while True:
+        print("\n========== MANAGE INVENTORY ==========")
+        print("1. View Inventory")
+        print("2. Restock Product")
+        print("3. View Low Stock")
+        print("4. Return to Main Menu")
+
+        choice = input("Enter your choice: ").strip()
+
+        if choice == "1":
+            inventory_report()
+
+        elif choice == "2":
+            inventory = load_inventory()
+
+            product_id = input("Enter Product ID: ").strip()
+
+            try:
+                amount = int(input("Enter quantity to add: "))
+
+                new_quantity = restock(
+                    inventory, product_id, amount
+                )
+
+                print("Stock updated successfully.")
+                print("New quantity:", new_quantity)
+
+            except ValueError as error:
+                print("Error:", error)
+
+        elif choice == "3":
+            inventory = load_inventory()
+            low_stock = low_stock_items(inventory)
+
+            print("\n========== LOW STOCK PRODUCTS ==========")
+
+            if not low_stock:
+                print("No low-stock products.")
+            else:
+                for product_id, details in low_stock.items():
+                    print(
+                        product_id,
+                        "- Quantity:", details["quantity"],
+                        "- Reorder level:", details["reorder_level"]
+                    )
+
+        elif choice == "4":
+            break
+
         else:
-            status = ""  # well stocked: no flag at all
-        lines.append(f"{name}: {info['stock']} in stock{status}")
-    return lines
-
-
-def restock(name, amount):
-    """Add the given amount to a product's stock and save the menu.
-    Returns the new stock level."""
-    storage.menu_items[name]["stock"] += amount
-    storage.save_menu()  # save straight away so nothing is lost
-    return storage.menu_items[name]["stock"]
+            print("Invalid choice. Please try again.")

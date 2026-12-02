@@ -1,61 +1,150 @@
+
 """
-reports.py - sales reports logic (Courtney).
+ANTEIKU COFFEE SHOP MANAGEMENT SYSTEM
+reports.py
 
-Reads the recorded sales and builds a daily report as plain text,
-which gui.py displays in a text box.
-
-Functions in this file:
-    resolve_report_date(typed) - check the typed date (blank = today)
-    build_report(report_date)  - build the report text for that date
+Handles sales reports and revenue calculations.
 """
 
+import csv
+import os
 from datetime import datetime, date
 
-import storage
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+SALES_FILE = os.path.join(BASE_DIR, "sales.csv")
 
 
-def resolve_report_date(typed):
-    """Turn the typed date into YYYY-MM-DD. Blank means today.
-    Raises ValueError if the date is not in the right format."""
-    typed = typed.strip()
-    if typed == "":
-        return date.today().strftime("%Y-%m-%d")
+def load_sales():
+    """Load sales records from sales.csv."""
+
+    if not os.path.exists(SALES_FILE):
+        return []
+
+    with open(SALES_FILE, "r", newline="", encoding="utf-8") as file:
+        reader = csv.DictReader(file)
+        return list(reader)
+
+
+def get_total_revenue(sales):
+    """Calculate total revenue from sales records."""
+
+    total = 0
+
+    for sale in sales:
+        try:
+            total += float(sale.get("total", 0) or 0)
+        except (ValueError, TypeError):
+            continue
+
+    return total
+
+
+def get_daily_sales(sales, report_date=None):
+    """Return sales made on a particular date."""
+
+    if report_date is None:
+        report_date = date.today().strftime("%Y-%m-%d")
+
+    daily_sales = []
+
+    for sale in sales:
+        if sale.get("date") == report_date:
+            daily_sales.append(sale)
+
+    return daily_sales
+
+
+def display_sales_report():
+    """Display the complete sales report."""
+
+    sales = load_sales()
+
+    print("\n========== ANTEIKU SALES REPORT ==========")
+
+    if not sales:
+        print("No sales records available.")
+        return
+
+    revenue = get_total_revenue(sales)
+    transactions = len(sales)
+    average = revenue / transactions
+
+    print("Total Transactions:", transactions)
+    print(f"Total Revenue: ${revenue:.2f}")
+    print(f"Average Sale: ${average:.2f}")
+
+    print("\n========== SALES RECORDS ==========")
+
+    for sale in sales:
+        print("----------------------------------")
+        print("Date:", sale.get("date", "N/A"))
+        print("Time:", sale.get("time", "N/A"))
+        print("Cashier:", sale.get("cashier", "N/A"))
+        print("Items:", sale.get("items", "N/A"))
+        print("Total: $", sale.get("total", "0"))
+        print("Amount Paid: $", sale.get("paid", "0"))
+        print("Change: $", sale.get("change", "0"))
+
+
+def display_daily_report():
+    """Display sales for a selected date."""
+
+    sales = load_sales()
+
+    report_date = input(
+        "Enter date (YYYY-MM-DD), or press Enter for today: "
+    ).strip()
+
+    if not report_date:
+        report_date = date.today().strftime("%Y-%m-%d")
+
     try:
-        # strptime reads text as a date in this EXACT format. Text like
-        # 12/01/2026 or 2026-13-45 fails with ValueError.
-        return datetime.strptime(typed, "%Y-%m-%d").strftime("%Y-%m-%d")
+        datetime.strptime(report_date, "%Y-%m-%d")
     except ValueError:
-        # Replace Python's message with one the user will understand.
-        raise ValueError("Please enter the date as YYYY-MM-DD, "
-                         "e.g. 2026-12-01, or leave it blank for today.")
+        print("Invalid date. Use YYYY-MM-DD.")
+        return
+
+    daily_sales = get_daily_sales(sales, report_date)
+
+    print("\n========== DAILY SALES REPORT ==========")
+    print("Report Date:", report_date)
+
+    if not daily_sales:
+        print("No sales recorded for this date.")
+        return
+
+    revenue = get_total_revenue(daily_sales)
+
+    print("Number of Transactions:", len(daily_sales))
+    print(f"Total Revenue: ${revenue:.2f}")
+    print(f"Average Sale: ${revenue / len(daily_sales):.2f}")
 
 
-def build_report(report_date):
-    """Build the sales report for one date and return it as a string."""
-    sales = storage.load_sales()
+def manage_reports():
+    """Display the reports menu."""
 
-    # List comprehension: a one-line loop that keeps only this date's sales.
-    matching = [sale for sale in sales if sale["date"] == report_date]
+    while True:
+        print("\n========== MANAGE REPORTS ==========")
+        print("1. View All Sales")
+        print("2. View Daily Sales")
+        print("3. View Total Revenue")
+        print("4. Return to Main Menu")
 
-    text = f"SALES REPORT FOR {report_date}\n"
-    text += "=" * 48 + "\n\n"  # "=" repeated 48 times = a divider line
+        choice = input("Enter your choice: ").strip()
 
-    # Checking for zero sales here also stops a divide-by-zero below.
-    if len(matching) == 0:
-        text += "No sales recorded on this date.\n"
-    else:
-        total_revenue = 0.0
-        # enumerate(..., start=1) numbers the sales 1, 2, 3 (not 0, 1, 2).
-        for number, sale in enumerate(matching, start=1):
-            # Values read from a CSV are always text, so convert with float().
-            total_revenue += float(sale["total"])
-            text += (f"{number}. {sale['time']}  by {sale['cashier']}\n"
-                     f"   {sale['items']}\n"
-                     f"   Total: ${float(sale['total']):.2f}   "
-                     f"Paid: ${float(sale['paid']):.2f}   "
-                     f"Change: ${float(sale['change']):.2f}\n\n")
-        text += "=" * 48 + "\n"
-        text += f"Number of sales: {len(matching)}\n"
-        text += f"Total revenue:   ${total_revenue:.2f}\n"
-        text += f"Average sale:    ${total_revenue / len(matching):.2f}\n"
-    return text
+        if choice == "1":
+            display_sales_report()
+
+        elif choice == "2":
+            display_daily_report()
+
+        elif choice == "3":
+            sales = load_sales()
+            revenue = get_total_revenue(sales)
+            print(f"\nTotal Revenue: ${revenue:.2f}")
+
+        elif choice == "4":
+            break
+
+        else:
+            print("Invalid choice. Please try again.")
