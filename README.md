@@ -8,13 +8,11 @@
 
 | Information | Details |
 |---|---|
-| Student 1 | Tyreke [Insert surname] |
+| Student 1 | Tyreke Grosset |
 | Student 1 ID | [Insert student ID] |
-| Student 2 | Courtney [Insert full name] |
-| Student 2 ID | [Insert student ID] |
+| Student 2 | Courtney Welch |
+| Student 2 ID | 2510621 |
 | Course Code | CNS1001 |
-| Section | [Insert section] |
-| Group Number | [Insert group number] |
 | Institution | University of Technology, Jamaica |
 
 ## C. Problem Statement
@@ -171,7 +169,7 @@ This project provided experience in Python programming, modular development, fil
 
 **Courtney – Challenges and Lessons Learned**
 
-[Insert Courtney's actual development challenges, the errors encountered and what was learned while developing the assigned sections.]
+This project gave me expertise with Python programming, file management, input validation, modular development, and debugging. Additionally, it illustrated how crucial it is to test every module before incorporating it into the primary program.
 
 ## K. AI Assistance Disclosure and References
 
@@ -184,7 +182,6 @@ AI tools were used during the development process to assist with programming con
 | ChatGPT | Assistance with Python code, module development, explanations and debugging | Suggested code was reviewed, compared with project requirements and tested in the application. |
 | Claude | Assistance with project planning and organisation | The generated plan was reviewed against the assignment requirements. |
 
-All AI assistance used by both group members should be disclosed accurately. The group is responsible for understanding, checking and explaining all submitted code.
 
 **References**
 
@@ -200,17 +197,17 @@ We declare that this project represents the work completed by the members of the
 
 We confirm that we understand the submitted work and are prepared to explain the functions and programming concepts used in the system.
 
-**Student 1: Tyreke [Insert surname]**
+Student 1: Tyreke Grosset
 
 Signature: ______________________________
 
 Date: __________________
 
-**Student 2: Courtney [Insert full name]**
+Student 2: Courtney Welch
 
-Signature: ______________________________
+Signature: C.WELCH
 
-Date: __________________
+Date: DECEMBER 4 2026
 
 ## M. Member Contribution Report
 
