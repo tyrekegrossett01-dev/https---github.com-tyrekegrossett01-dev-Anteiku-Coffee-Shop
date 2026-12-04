@@ -62,49 +62,42 @@ def save_data(filename, data, fieldnames=None):
         writer.writerows(data)
 
 
+
 # SECTION 3: APPEND DATA
 
 def append_data(filename, data, records=None, fieldnames=None):
     """
     Append records to a CSV file.
 
-    Supports:
+    Supported formats:
         append_data(filename, records)
         append_data(filename, fieldnames, record)
         append_data(filename, records, fieldnames=fieldnames)
     """
 
-    # Support the existing project call:
-    # append_data(filename, fieldnames, new_product)
+    filename = get_path(filename)
 
+    # Support: append_data(filename, fieldnames, record)
     if records is not None:
         fieldnames = data
         data = records
 
-    filename = get_path(filename)
-
+    # Convert a single dictionary into a list
     if isinstance(data, dict):
         data = [data]
 
-    elif isinstance(data, (list, tuple)) and data and all(
-        isinstance(item, str) for item in data
-    ):
-        if fieldnames is None:
-            raise ValueError("Record data is missing.")
-        raise ValueError("Invalid append_data argument order.")
+    # Convert a single list/tuple record into a dictionary
+    elif isinstance(data, (list, tuple)) and data:
+        if all(not isinstance(item, (dict, list, tuple)) for item in data):
+            if fieldnames is None:
+                raise ValueError("Field names are required for list records.")
+
+            data = [dict(zip(fieldnames, data))]
 
     if not data:
         return
 
-    # Convert a single list/tuple record into a dictionary.
-    if isinstance(data, (list, tuple)) and data and all(
-        not isinstance(item, dict) for item in data
-    ):
-        if fieldnames is None:
-            raise ValueError("Field names are required for list records.")
-
-        data = [dict(zip(fieldnames, data))]
-
+    # If fieldnames were not supplied, get them from the records
     if fieldnames is None:
         fieldnames = list(data[0].keys())
 
