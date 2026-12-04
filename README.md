@@ -106,10 +106,11 @@ CSV files allow information to remain available after the program closes.
 ```bash
 python main.py
 ```
-username	password
-admin	admin123
-staff	staff123
-Manager	Anteiku123
+| Username | Password   |
+|----------|------------|
+| admin    | admin123   |
+| staff    | staff123   |
+| Manager  | Anteiku123 |
 
 ## G. Required Libraries
 
