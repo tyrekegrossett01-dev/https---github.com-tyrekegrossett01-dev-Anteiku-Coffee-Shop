@@ -1,7 +1,4 @@
-# =========================================
-# DASHBOARD
-# Owner: Tyreke (Phase 1 and 3)
-# =========================================
+
 
 def logout_clicked(main_window):
     """Log out and return to the login screen."""

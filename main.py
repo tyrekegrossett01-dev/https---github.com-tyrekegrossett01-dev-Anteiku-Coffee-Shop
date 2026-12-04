@@ -1,9 +1,4 @@
 
-# ==========================================
-# ANTEIKU COFFEE SHOP MANAGEMENT SYSTEM
-# File: project.py
-# Main Application
-# ==========================================
 
 # Import reusable functions
 from data_store import load_data, save_data, append_data
