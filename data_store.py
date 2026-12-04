@@ -1,17 +1,17 @@
-
-# ============================================================
-# ANTEIKU COFFEE SHOP MANAGEMENT SYSTEM
-# File: data_store.py
-# Description: CSV Data Storage and Management
-# ============================================================
-
 import csv
 import os
 
+# Folder this file is in. Every CSV file is kept here, so the program finds
+# its data no matter which folder it is started from.
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# ============================================================
+
+def get_path(filename):
+    """Return the full path of a data file inside the project folder."""
+    return os.path.join(BASE_DIR, filename)
+
+
 # SECTION 1: LOAD DATA
-# ============================================================
 
 def load_data(filename):
     """
@@ -21,6 +21,8 @@ def load_data(filename):
     Returns an empty list if the file does not exist.
     """
 
+    filename = get_path(filename)
+
     if not os.path.exists(filename):
         return []
 
@@ -29,9 +31,8 @@ def load_data(filename):
         return list(reader)
 
 
-# ============================================================
+
 # SECTION 2: SAVE DATA
-# ============================================================
 
 def save_data(filename, data, fieldnames=None):
     """
@@ -47,6 +48,8 @@ def save_data(filename, data, fieldnames=None):
     ):
         data, fieldnames = fieldnames, list(data)
 
+    filename = get_path(filename)
+
     if fieldnames is None:
         if data:
             fieldnames = list(data[0].keys())
@@ -59,9 +62,7 @@ def save_data(filename, data, fieldnames=None):
         writer.writerows(data)
 
 
-# ============================================================
 # SECTION 3: APPEND DATA
-# ============================================================
 
 def append_data(filename, data, records=None, fieldnames=None):
     """
@@ -79,6 +80,8 @@ def append_data(filename, data, records=None, fieldnames=None):
     if records is not None:
         fieldnames = data
         data = records
+
+    filename = get_path(filename)
 
     if isinstance(data, dict):
         data = [data]
@@ -119,7 +122,3 @@ def append_data(filename, data, records=None, fieldnames=None):
 
         writer.writerows(data)
 
-
-# ============================================================
-# END OF DATA STORAGE MODULE
-# ============================================================

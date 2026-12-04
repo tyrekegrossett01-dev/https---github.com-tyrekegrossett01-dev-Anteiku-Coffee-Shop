@@ -1,149 +1,218 @@
+from data_store import load_data
+from inventory import load_inventory
 
-"""
-ANTEIKU COFFEE SHOP MANAGEMENT SYSTEM
-reports.py
-
-Handles sales reports and revenue calculations.
-"""
-
-import csv
-import os
-from datetime import datetime, date
-
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-SALES_FILE = os.path.join(BASE_DIR, "sales.csv")
+SALES_FILE = "sales.csv"
+ORDERS_FILE = "orders.csv"
 
 
+# LOAD SALES
 def load_sales():
-    """Load sales records from sales.csv."""
-
-    if not os.path.exists(SALES_FILE):
-        return []
-
-    with open(SALES_FILE, "r", newline="", encoding="utf-8") as file:
-        reader = csv.DictReader(file)
-        return list(reader)
+    return load_data(SALES_FILE)
 
 
-def get_total_revenue(sales):
-    """Calculate total revenue from sales records."""
+# DISPLAY ALL SALES
 
-    total = 0
-
-    for sale in sales:
-        try:
-            total += float(sale.get("total", 0) or 0)
-        except (ValueError, TypeError):
-            continue
-
-    return total
-
-
-def get_daily_sales(sales, report_date=None):
-    """Return sales made on a particular date."""
-
-    if report_date is None:
-        report_date = date.today().strftime("%Y-%m-%d")
-
-    daily_sales = []
-
-    for sale in sales:
-        if sale.get("date") == report_date:
-            daily_sales.append(sale)
-
-    return daily_sales
-
-
-def display_sales_report():
-    """Display the complete sales report."""
+def view_all_sales():
 
     sales = load_sales()
 
-    print("\n========== ANTEIKU SALES REPORT ==========")
+    print("\n========== ALL SALES ==========")
+
+    if not sales:
+        print("No sales records found.")
+        return
+
+    total_revenue = 0
+
+    for sale in sales:
+
+        amount = float(sale.get("total", 0))
+        total_revenue += amount
+
+        print("-" * 45)
+        print(f"Order ID: {sale.get('order_id', '')}")
+        print(f"Product: {sale.get('product_name', '')}")
+        print(f"Quantity: {sale.get('quantity', '')}")
+        print(f"Total: ${amount:.2f}")
+        print(f"Date: {sale.get('date', '')}")
+
+    print("-" * 45)
+    print(f"Total Revenue: ${total_revenue:.2f}")
+
+
+# DAILY SALES REPORT
+
+def daily_sales_report():
+
+    sales = load_sales()
+
+    report_date = input(
+        "\nEnter report date (YYYY-MM-DD): "
+    ).strip()
+
+    matching_sales = [
+        sale for sale in sales
+        if sale.get("date") == report_date
+    ]
+
+    print(f"\n========== SALES REPORT: {report_date} ==========")
+
+    if not matching_sales:
+        print("No sales found for this date.")
+        return
+
+    total_revenue = 0
+    total_items = 0
+
+    for sale in matching_sales:
+
+        amount = float(sale.get("total", 0))
+        quantity = int(sale.get("quantity", 0))
+
+        total_revenue += amount
+        total_items += quantity
+
+        print(
+            f"{sale.get('product_name', '')} | "
+            f"Quantity: {quantity} | "
+            f"Total: ${amount:.2f}"
+        )
+
+    print("-" * 45)
+    print(f"Number of Sales: {len(matching_sales)}")
+    print(f"Items Sold: {total_items}")
+    print(f"Daily Revenue: ${total_revenue:.2f}")
+
+#BESTSELLING PRODUCTS
+
+def best_selling_products():
+
+    sales = load_sales()
+
+    print("\n========== BEST-SELLING PRODUCTS ==========")
 
     if not sales:
         print("No sales records available.")
         return
 
-    revenue = get_total_revenue(sales)
-    transactions = len(sales)
-    average = revenue / transactions
-
-    print("Total Transactions:", transactions)
-    print(f"Total Revenue: ${revenue:.2f}")
-    print(f"Average Sale: ${average:.2f}")
-
-    print("\n========== SALES RECORDS ==========")
+    product_totals = {}
 
     for sale in sales:
-        print("----------------------------------")
-        print("Date:", sale.get("date", "N/A"))
-        print("Time:", sale.get("time", "N/A"))
-        print("Cashier:", sale.get("cashier", "N/A"))
-        print("Items:", sale.get("items", "N/A"))
-        print("Total: $", sale.get("total", "0"))
-        print("Amount Paid: $", sale.get("paid", "0"))
-        print("Change: $", sale.get("change", "0"))
+
+        product_name = sale.get("product_name", "Unknown")
+        quantity = int(sale.get("quantity", 0))
+
+        product_totals[product_name] = (
+            product_totals.get(product_name, 0) + quantity
+        )
+
+    sorted_products = sorted(
+        product_totals.items(),
+        key=lambda item: item[1],
+        reverse=True
+    )
+
+    for rank, (name, quantity) in enumerate(
+        sorted_products, start=1
+    ):
+        print(f"{rank}. {name} - {quantity} sold")
 
 
-def display_daily_report():
-    """Display sales for a selected date."""
+# REVENUE SUMMARY
+
+def revenue_summary():
 
     sales = load_sales()
 
-    report_date = input(
-        "Enter date (YYYY-MM-DD), or press Enter for today: "
-    ).strip()
+    print("\n========== REVENUE SUMMARY ==========")
 
-    if not report_date:
-        report_date = date.today().strftime("%Y-%m-%d")
-
-    try:
-        datetime.strptime(report_date, "%Y-%m-%d")
-    except ValueError:
-        print("Invalid date. Use YYYY-MM-DD.")
+    if not sales:
+        print("No sales records available.")
         return
 
-    daily_sales = get_daily_sales(sales, report_date)
+    total_revenue = sum(
+        float(sale.get("total", 0))
+        for sale in sales
+    )
 
-    print("\n========== DAILY SALES REPORT ==========")
-    print("Report Date:", report_date)
+    total_items = sum(
+        int(sale.get("quantity", 0))
+        for sale in sales
+    )
 
-    if not daily_sales:
-        print("No sales recorded for this date.")
+    print(f"Total Transactions: {len(sales)}")
+    print(f"Total Items Sold: {total_items}")
+    print(f"Total Revenue: ${total_revenue:.2f}")
+
+
+
+# LOW STOCK REPORT
+
+def inventory_report():
+
+    inventory = load_inventory()
+
+    print("\n========== INVENTORY REPORT ==========")
+
+    if not inventory:
+        print("No inventory records found.")
         return
 
-    revenue = get_total_revenue(daily_sales)
+    low_stock_found = False
 
-    print("Number of Transactions:", len(daily_sales))
-    print(f"Total Revenue: ${revenue:.2f}")
-    print(f"Average Sale: ${revenue / len(daily_sales):.2f}")
+    for item in inventory:
+
+        quantity = int(item["quantity"])
+        reorder_level = int(item["reorder_level"])
+
+        if quantity <= reorder_level:
+
+            low_stock_found = True
+
+            print(
+                f"Product ID: {item['product_id']} | "
+                f"Quantity: {quantity} | "
+                f"Reorder Level: {reorder_level}"
+            )
+
+    if not low_stock_found:
+        print("All products have sufficient stock.")
+
+
+# MANAGE REPORTS MENU
 
 
 def manage_reports():
-    """Display the reports menu."""
 
     while True:
-        print("\n========== MANAGE REPORTS ==========")
-        print("1. View All Sales")
-        print("2. View Daily Sales")
-        print("3. View Total Revenue")
-        print("4. Return to Main Menu")
 
-        choice = input("Enter your choice: ").strip()
+        print("\n========== REPORTS MANAGEMENT ==========")
+        print("1. View All Sales")
+        print("2. Daily Sales Report")
+        print("3. Best-Selling Products")
+        print("4. Revenue Summary")
+        print("5. Low Stock Report")
+        print("6. Back")
+
+        choice = input("\nSelect an option: ").strip()
 
         if choice == "1":
-            display_sales_report()
+            view_all_sales()
 
         elif choice == "2":
-            display_daily_report()
+            daily_sales_report()
 
         elif choice == "3":
-            sales = load_sales()
-            revenue = get_total_revenue(sales)
-            print(f"\nTotal Revenue: ${revenue:.2f}")
+            best_selling_products()
 
         elif choice == "4":
+            revenue_summary()
+
+        elif choice == "5":
+            inventory_report()
+
+        elif choice == "6":
+            print("Returning to main menu...")
             break
 
         else:

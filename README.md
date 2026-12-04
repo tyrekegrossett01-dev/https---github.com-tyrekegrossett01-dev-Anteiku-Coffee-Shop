@@ -1,194 +1,223 @@
-# Anteiku Coffee Shop Management System
+# ANTEIKU COFFEE SHOP MANAGEMENT SYSTEM
 
-CNS1001 Contemporary Programming – Project 2
+## A. Project Title
 
-A desktop app for coffee shop staff. They log in, manage the menu, take orders
-and payments, track stock, and view daily sales reports. It is written in
-Python with a tkinter interface, and all data is saved to CSV files.
+**Anteiku Coffee Shop Management System**
 
----
+## B. Student Information
 
-## How to run
-
-1. Install Python 3.12 (any Python 3.8+ with tkinter works).
-2. Keep all the `.py` files together in one folder.
-3. Run the project file:
-
-   ```bash
-   python "CNS1001_Project2_Group#_project.py"
-   ```
-
-4. Log in with a saved account (see `users.csv`). If `users.csv` is missing, it
-   is created with the default account `admin` / `admin123`.
-
-Only standard-library modules are used: `tkinter`, `csv`, `os`, `datetime`.
-Nothing needs installing.
-
----
-
-## How the code is organised
-
-The program is split into **screens** (one file) and **logic** (several files).
-The screens never do the real work. They read what the user typed, call a logic
-function, and show the result.
-
-```
-CNS1001_Project2_Group#_project.py   <- run this: main() starts everything
-        │
-        ▼
-     gui.py              every window and button (the user interface)
-        │  calls
-        ▼
-  ┌──────────────┬──────────────┬──────────────┬──────────────┐
-  accounts.py   menu_manager.py  orders.py    inventory.py   reports.py
-  (login)       (products)       (cart, pay)  (stock)        (daily report)
-  └──────────────┴──────┬───────┴──────────────┴──────────────┘
-                        │  all read/write data through
-                        ▼
-                    storage.py   ──►  users.csv, menu.csv, sales.csv
-                        ▲
-                 validation.py   (checks every typed value first)
-```
-
-| File | What it does | Owner |
-|---|---|---|
-| `CNS1001_Project2_Group#_project.py` | `main()`: loads the menu, opens the login screen | Courtney |
-| `gui.py` | Every tkinter window: login, main menu, menu, orders, inventory, reports | Tyreke |
-| `validation.py` | Checks typed text and numbers; raises `ValueError` with a friendly message | Tyreke |
-| `storage.py` | Shared data (`menu_items`, `cart`, `current_user`) and all CSV reading/writing | Tyreke (users/menu), Courtney (sales) |
-| `accounts.py` | Check login, create account, log out | Tyreke |
-| `menu_manager.py` | Add, update, remove products | Tyreke |
-| `orders.py` | Cart, stock check, checkout, change, record the sale | Courtney |
-| `inventory.py` | Stock levels, LOW / OUT OF STOCK flags, restock | Courtney |
-| `reports.py` | Check the report date, build the daily sales report | Courtney |
-
----
-
-## The main pattern: errors become pop-ups
-
-Every rule in the program works the same way:
-
-1. A logic function finds a problem (empty cart, not enough stock, underpayment,
-   bad date) and **raises** `ValueError("friendly message")`.
-2. The button handler in `gui.py` wraps the call in `try / except ValueError`.
-3. The message is shown in a warning pop-up, and the program keeps running.
-
-So bad input can never crash the program.
-
-```python
-# gui.py (button handler)
-try:
-    total, change = orders.checkout(amount_paid)
-except ValueError as error:
-    messagebox.showwarning("Payment problem", str(error))
-    return
-```
-
----
-
-## The data
-
-### In memory (`storage.py`)
-
-| Name | Type | Example |
-|---|---|---|
-| `menu_items` | dictionary: product name → price and stock | `{"Latte": {"price": 550.0, "stock": 20}}` |
-| `cart` | list of dictionaries, one per order line | `[{"name": "Latte", "qty": 2, "price": 550.0}]` |
-| `current_user` | dictionary | `{"username": "admin"}` |
-
-### On disk (CSV files, same folder as the program)
-
-| File | Columns | Written when |
-|---|---|---|
-| `users.csv` | `username, password` | an account is created |
-| `menu.csv` | `name, price, stock` | a product is added, updated, removed, sold or restocked |
-| `sales.csv` | `date, time, cashier, items, total, paid, change` | a payment is accepted |
-
-If `menu.csv` is missing, a starter menu of 5 products is created.
-`sales.csv` is created on the first sale.
-
----
-
-## What happens step by step
-
-### 1. Start-up
-`main()` calls `storage.load_menu()` to read `menu.csv` into `menu_items`, then
-`gui.open_login_window()`.
-
-### 2. Login
-The username and password are checked by `accounts.check_login()` against
-`users.csv`. On success, `current_user` is set and the main menu opens.
-The main menu's `mainloop()` keeps the program running until **Exit**.
-
-### 3. Menu management
-Staff add, update or remove products. Each change goes through
-`menu_manager.py` and is saved straight away with `storage.save_menu()`.
-
-### 4. Taking an order (`orders.py`)
-1. **Add to cart:** `add_to_cart(name, qty)` works out
-   `available = stock − quantity already in the cart`. If `qty` is more than
-   that, it raises `"Only N x Product available."`. If the product is already in
-   the cart, its quantity goes up; otherwise a new line is added.
-2. **Running total:** `order_total()` adds up `qty × price` for every line.
-3. **Checkout:** `checkout(amount_paid)` checks the rules **before** changing
-   anything:
-   - empty cart → error
-   - paid less than the total → error showing how much is still owed
-   - otherwise: change = paid − total, stock goes down for each product,
-     `menu.csv` is saved, the sale is written to `sales.csv`, and the cart is
-     emptied. It returns `(total, change)`.
-
-### 5. Inventory (`inventory.py`)
-`stock_lines()` lists every product with a flag:
-
-| Stock | Shown as |
+| Information | Details |
 |---|---|
-| 0 | `<< OUT OF STOCK` |
-| 1 to 5 (`LOW_STOCK_LEVEL`) | `<< LOW - restock soon` |
-| more than 5 | no flag |
+| Student 1 | Tyreke [Insert surname] |
+| Student 1 ID | [Insert student ID] |
+| Student 2 | Courtney [Insert full name] |
+| Student 2 ID | [Insert student ID] |
+| Course Code | CNS1001 |
+| Section | [Insert section] |
+| Group Number | [Insert group number] |
+| Institution | University of Technology, Jamaica |
 
-`restock(name, amount)` adds stock and saves the menu.
+## C. Problem Statement
 
-### 6. Sales report (`reports.py`)
-1. `resolve_report_date(typed)`: blank means today. Otherwise the date must be
-   `YYYY-MM-DD`, or a friendly error is raised.
-2. `build_report(date)` reads `sales.csv`, keeps that day's sales, and lists
-   each one with the time, cashier, items, total, amount paid and change.
-   It ends with the number of sales, total revenue and average sale.
-   If there are no sales, it says so (which also avoids dividing by zero).
+Anteiku Coffee Shop requires an organised system to manage its daily business activities. Managing products, customer orders, payments, inventory and sales manually can lead to errors, inaccurate records, difficulty monitoring stock and delays when serving customers.
 
-Example:
+The purpose of this project is to develop a Coffee Shop Management System that helps staff manage these activities more efficiently. The system is intended to provide a centralised way to maintain menu information, record customer orders, process payments, monitor inventory and generate sales reports.
 
+The system aims to improve accuracy, reduce manual work, maintain organised business records and make it easier for management to monitor the coffee shop's operations.
+
+## D. Program Description: Features and Overall Flow
+
+The Anteiku Coffee Shop Management System is designed to assist staff with the daily operations of a coffee shop.
+
+Its main features include:
+
+- **User Login:** Allows authorised staff to access the system using their login credentials.
+- **Menu Management:** Allows staff to view, add, update and remove menu products.
+- **Order Management:** Allows staff to record customer orders and calculate order totals.
+- **Payment Processing:** Records customer payments and calculates change.
+- **Inventory Management:** Tracks product quantities, allows stock updates and identifies low-stock products.
+- **Sales Reports:** Displays sales information, revenue summaries and daily sales information.
+
+**Overall system flow:**
+
+1. Staff open the application.
+2. Staff enter their username and password.
+3. After successful login, the main menu is displayed.
+4. Staff select the required management function.
+5. The system processes the requested operation and updates the relevant records.
+6. Staff can return to the main menu or exit the application.
+
+*Implementation note: The current version being developed uses a terminal-based menu. The project plan specifies a Tkinter graphical interface, so the final interface must be checked and completed before submission.*
+
+## E. Programming Concepts Used
+
+The project uses several Python programming concepts.
+
+**1. Functions**
+
+Functions divide the program into smaller reusable sections. Examples include `load_data()`, `save_data()`, `manage_inventory()` and `manage_reports()`.
+
+**2. Modules**
+
+The system is organised into separate Python files. Each module handles a particular responsibility, making the application easier to maintain.
+
+**3. File Handling**
+
+CSV files are used to store information such as users, products, inventory, orders and sales.
+
+**4. Lists and Dictionaries**
+
+Lists are used to store collections of records, while dictionaries represent individual records using named fields.
+
+**5. Conditional Statements**
+
+`if`, `elif` and `else` statements allow the program to make decisions based on user selections and input.
+
+**6. Loops**
+
+`while` loops keep menus running until the user selects the Back or Exit option. `for` loops are used to process records.
+
+**7. Exception Handling**
+
+`try` and `except` statements handle invalid numerical input and prevent certain input errors from crashing the application.
+
+**8. Input Validation**
+
+Validation functions check that users enter acceptable values, such as positive quantities and valid prices.
+
+**9. Data Persistence**
+
+CSV files allow information to remain available after the program closes.
+
+## F. How to Run the Program
+
+**Software requirements:**
+- Python 3.
+- Visual Studio Code or another Python-compatible editor.
+- A computer with access to the project folder.
+
+**Steps to run:**
+
+1. Extract the project folder if it is compressed.
+2. Open the project folder in Visual Studio Code.
+3. Open the terminal.
+4. Confirm that Python is installed.
+5. Navigate to the folder containing `main.py`.
+6. Run the application using:
+
+```bash
+python main.py
 ```
-SALES REPORT FOR 2026-12-01
-================================================
 
-1. 10:42:17  by admin
-   2x Latte
-   Total: $1100.00   Paid: $1500.00   Change: $400.00
+**Python version:** Python 3.14.5 (confirm this against the version installed on the computer used for the final demonstration).
 
-================================================
-Number of sales: 1
-Total revenue:   $1100.00
-Average sale:    $1100.00
-```
+## G. Required Libraries
 
-### 7. Log out / Exit
-**Log Out** clears `current_user` and returns to the login screen.
-**Exit** closes the program.
+| Library | Purpose |
+|---|---|
+| tkinter | Provides graphical user interface components, as required by the project plan. |
+| csv | Reads and writes information stored in CSV files. |
+| datetime | Handles dates and times for orders and sales records. |
+| os | Checks whether data files exist and supports file handling. |
 
----
+The project also uses Python's built-in functionality for input validation, calculations and data processing.
 
-## Planned tests
+*Note: The current terminal-based modules use `csv`, `os` and `datetime`. Tkinter should only be described as implemented after the graphical interface has actually been completed.*
 
-Fill in the actual output and Pass/Fail after running each test in the app.
+## H. Sample Inputs and Outputs
 
-| Test | Input | Expected | Type | Actual | Pass/Fail |
-|---|---|---|---|---|---|
-| Valid login | correct username / password | Main menu opens | Valid | | |
-| Letters as price | Price `abc` | "Price must be a number" warning | Invalid | | |
-| Negative quantity | Quantity `-3` | "must be at least 1" warning | Invalid | | |
-| Empty product name | Name left blank | "cannot be empty" warning | Empty | | |
-| Exact payment | Pay exactly the total | Accepted, change $0.00 | Boundary | | |
-| Underpayment | Pay less than total | Warning, sale not saved | Invalid | | |
-| More than stock | Stock 5, quantity 6 | "Only 5 available" warning | Boundary | | |
+Screenshots should be inserted in this section after testing the completed application.
+
+Suggested screenshots:
+
+1. Login screen.
+2. Main dashboard or menu.
+3. Menu management.
+4. Adding or updating a product.
+5. Customer order.
+6. Payment confirmation.
+7. Inventory display.
+8. Low-stock report.
+9. Daily sales report.
+
+Each screenshot should have a short caption explaining what it demonstrates.
+
+## I. Manual Testing and Validation Table
+
+The following test cases are based on the project testing plan.
+
+| Test Case | Input | Expected Output | Actual Output | Result |
+|---|---|---|---|---|
+| Valid login | Correct username and password | Dashboard opens | To be completed | Pending |
+| Wrong password | Correct username, incorrect password | Error message; remains on login | To be completed | Pending |
+| Empty login | Both fields blank | Error message; no crash | To be completed | Pending |
+| Invalid product price | Enter `abc` as the price | Error message; product not added | To be completed | Pending |
+| Valid order | Valid products, quantities and sufficient payment | Correct total and change; stock reduced; sale saved | To be completed | Pending |
+| Zero quantity | Enter `0` | Error message; item not added | To be completed | Pending |
+| Quantity above stock | Request more than available stock | Order rejected; stock unchanged | To be completed | Pending |
+| Underpayment | Payment below the order total | Payment rejected; order remains open | To be completed | Pending |
+| Exact payment | Payment equal to the order total | Payment accepted; change is $0.00 | To be completed | Pending |
+| Report with no sales | Select a date with no recorded sales | No-sales message; no crash | To be completed | Pending |
+
+Actual outputs and Pass/Fail results must be entered after each test is performed. Screenshots should be included as evidence.
+
+## J. Challenges and Lessons Learned
+
+**Tyreke – Challenges and Lessons Learned**
+
+One challenge encountered during development was organising the application into separate modules while ensuring that the functions could work together. Another challenge involved handling CSV data and correcting errors caused by incorrect imports and function arguments.
+
+This project provided experience in Python programming, modular development, file handling, input validation and debugging. It also demonstrated the importance of testing each module before integrating it into the main application.
+
+**Courtney – Challenges and Lessons Learned**
+
+[Insert Courtney's actual development challenges, the errors encountered and what was learned while developing the assigned sections.]
+
+## K. AI Assistance Disclosure and References
+
+**AI Assistance Disclosure**
+
+AI tools were used during the development process to assist with programming concepts, code explanations, debugging and suggestions for improving the system.
+
+| AI Tool | Type of Assistance | How the Assistance Was Checked |
+|---|---|---|
+| ChatGPT | Assistance with Python code, module development, explanations and debugging | Suggested code was reviewed, compared with project requirements and tested in the application. |
+| Claude | Assistance with project planning and organisation | The generated plan was reviewed against the assignment requirements. |
+
+All AI assistance used by both group members should be disclosed accurately. The group is responsible for understanding, checking and explaining all submitted code.
+
+**References**
+
+- Python Software Foundation. Python Documentation. https://docs.python.org/3/
+- Python Software Foundation. CSV File Reading and Writing. https://docs.python.org/3/library/csv.html
+- Python Software Foundation. Tkinter Documentation. https://docs.python.org/3/library/tkinter.html
+- OpenAI. ChatGPT. https://chatgpt.com/
+- Anthropic. Claude. https://claude.ai/
+
+## L. Declaration of Authorship
+
+We declare that this project represents the work completed by the members of the group. Any external assistance, including AI assistance, has been acknowledged in this document.
+
+We confirm that we understand the submitted work and are prepared to explain the functions and programming concepts used in the system.
+
+**Student 1: Tyreke [Insert surname]**
+
+Signature: ______________________________
+
+Date: __________________
+
+**Student 2: Courtney [Insert full name]**
+
+Signature: ______________________________
+
+Date: __________________
+
+## M. Member Contribution Report
+
+| Group Member | Contributions |
+|---|---|
+| Tyreke | User login and account-related functionality, validation, menu management, user and menu data, and interface-related development. |
+| Courtney | Inventory management, order processing, payment processing, sales records and report generation. |
+| Both Members | Project planning, integration, testing, debugging, documentation and preparation for the final presentation. |
+
+Both members contributed to the development and completion of the Anteiku Coffee Shop Management System.

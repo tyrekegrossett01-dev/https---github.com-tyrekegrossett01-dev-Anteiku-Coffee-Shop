@@ -1,113 +1,230 @@
-"""
-orders.py - order and payment processing logic (Courtney).
-
-Manages the cart (a list of dictionaries in storage.cart), checks stock,
-takes payment, works out change, and records the finished sale.
-Rule violations raise ValueError, which gui.py shows as a dialog.
-
-What the cart looks like (one dictionary per product in the order):
-    storage.cart = [
-        {"name": "Latte",    "qty": 2, "price": 550.0},
-        {"name": "Espresso", "qty": 1, "price": 350.0},
-    ]
-
-Functions in this file:
-    quantity_in_cart(name) - how many of one product are already in the cart
-    cart_lines()           - the cart as text lines for the screen
-    order_total()          - the total cost of the cart
-    add_to_cart(name, qty) - add a product (after checking stock)
-    remove_line(index)     - take one line out of the cart
-    checkout(amount_paid)  - take payment, reduce stock, save the sale
-"""
-
-import storage
 
 
-def quantity_in_cart(name):
-    """How many of this product are already in the cart."""
-    count = 0
-    for line in storage.cart:
-        if line["name"] == name:
-            count += line["qty"]  # same as: count = count + line["qty"]
-    return count
+from data_store import load_data, append_data
+from helpers import get_text, get_positive_int
+from inventory import get_stock, deduct_stock
 
 
-def cart_lines():
-    """Return the cart as a list of display strings for a listbox,
-    e.g. "2x Latte  =  $1100.00"."""
-    lines = []
-    for line in storage.cart:
-        line_total = line["qty"] * line["price"]
-        lines.append(f"{line['qty']}x {line['name']}  =  ${line_total:.2f}")
-    return lines
+MENU_FILE = "menu.csv"
+ORDERS_FILE = "orders.csv"
+
+ORDER_FIELDS = [
+    "order_id",
+    "customer_name",
+    "product_id",
+    "product_name",
+    "quantity",
+    "unit_price",
+    "total",
+    "date",
+    "status"
+]
 
 
-def order_total():
-    """The total cost of everything currently in the cart."""
-    total = 0.0
-    for line in storage.cart:
-        total += line["qty"] * line["price"]
-    return total
+
+# GENERATE ORDER ID
+
+def generate_order_id():
+
+    orders = load_data(ORDERS_FILE)
+
+    if not orders:
+        return "ORD001"
+
+    highest_number = 0
+
+    for order in orders:
+        order_id = order["order_id"]
+
+        try:
+            number = int(order_id.replace("ORD", ""))
+
+            if number > highest_number:
+                highest_number = number
+
+        except ValueError:
+            continue
+
+    return f"ORD{highest_number + 1:03d}"
 
 
-def add_to_cart(name, qty):
-    """Add qty of a product to the cart, checking there is enough stock."""
-    # How many can still be sold = stock minus what is already in the cart.
-    # Without subtracting the cart, someone could add 15 lattes, then 15
-    # more, and sell 30 from a stock of 20.
-    available = storage.menu_items[name]["stock"] - quantity_in_cart(name)
-    if qty > available:
-        raise ValueError(f"Only {available} x {name} available.")
 
-    # If the item is already in the cart, just increase its quantity.
-    # for ... else: the "else" belongs to the FOR loop. It only runs when
-    # the loop finishes WITHOUT hitting "break" - i.e. the product was not
-    # found in the cart, so we add it as a new line.
-    for line in storage.cart:
-        if line["name"] == name:
-            line["qty"] += qty
+# VIEW AVAILABLE PRODUCTS
+
+def display_available_products():
+
+    products = load_data(MENU_FILE)
+
+    print("\n========== AVAILABLE PRODUCTS ==========")
+
+    if not products:
+        print("No products available.")
+        return
+
+    for product in products:
+
+        stock = get_stock(product["product_id"])
+
+        print(
+            f"ID: {product['product_id']} | "
+            f"{product['name']} | "
+            f"Price: ${float(product['price']):.2f} | "
+            f"Stock: {stock}"
+        )
+
+
+# CREATE ORDER
+
+def create_order():
+
+    print("\n========== CREATE CUSTOMER ORDER ==========")
+
+    products = load_data(MENU_FILE)
+
+    if not products:
+        print("No menu products available.")
+        return
+
+    customer_name = get_text(
+        "Enter customer name (B to go back): "
+    )
+
+    if customer_name.upper() == "B":
+        return
+
+    display_available_products()
+
+    product_id = get_text(
+        "\nEnter Product ID (B to go back): "
+    )
+
+    if product_id.upper() == "B":
+        return
+
+    selected_product = None
+
+    for product in products:
+
+        if product["product_id"] == product_id:
+            selected_product = product
             break
-    else:
-        storage.cart.append({"name": name, "qty": qty,
-                             "price": storage.menu_items[name]["price"]})
+
+    if selected_product is None:
+        print("Product not found.")
+        return
+
+    available_stock = get_stock(product_id)
+
+    if available_stock <= 0:
+        print("This product is currently out of stock.")
+        return
+
+    print(f"\nAvailable stock: {available_stock}")
+
+    quantity = get_positive_int(
+        "Enter quantity required: "
+    )
+
+    if quantity > available_stock:
+        print("Insufficient stock. Order cannot be completed.")
+        return
+
+    unit_price = float(selected_product["price"])
+    total = unit_price * quantity
+
+    print("\n========== ORDER SUMMARY ==========")
+    print(f"Customer: {customer_name}")
+    print(f"Product: {selected_product['name']}")
+    print(f"Quantity: {quantity}")
+    print(f"Unit Price: ${unit_price:.2f}")
+    print(f"Total: ${total:.2f}")
+
+    confirm = input(
+        "\nConfirm order? (Y/N): "
+    ).strip().upper()
+
+    if confirm != "Y":
+        print("Order cancelled.")
+        return
+
+    # Deduct inventory only after confirmation.
+    if not deduct_stock(product_id, quantity):
+        print("Order could not be saved.")
+        return
+
+    from datetime import datetime
+
+    order = {
+        "order_id": generate_order_id(),
+        "customer_name": customer_name,
+        "product_id": product_id,
+        "product_name": selected_product["name"],
+        "quantity": str(quantity),
+        "unit_price": f"{unit_price:.2f}",
+        "total": f"{total:.2f}",
+        "date": datetime.now().strftime("%Y-%m-%d"),
+        "status": "Pending"
+    }
+
+    append_data(
+        ORDERS_FILE,
+        order,
+        ORDER_FIELDS
+    )
+
+    print("\nOrder created successfully!")
+    print(f"Order ID: {order['order_id']}")
 
 
-def remove_line(index):
-    """Remove one line from the cart by its row number."""
-    storage.cart.pop(index)
+# VIEW ORDERS
+
+def view_orders():
+
+    orders = load_data(ORDERS_FILE)
+
+    print("\n========== CUSTOMER ORDERS ==========")
+
+    if not orders:
+        print("No orders have been recorded.")
+        return
+
+    for order in orders:
+
+        print("-" * 45)
+        print(f"Order ID: {order['order_id']}")
+        print(f"Customer: {order['customer_name']}")
+        print(f"Product: {order['product_name']}")
+        print(f"Quantity: {order['quantity']}")
+        print(f"Total: ${float(order['total']):.2f}")
+        print(f"Date: {order['date']}")
+        print(f"Status: {order['status']}")
+
+    print("-" * 45)
 
 
-def checkout(amount_paid):
-    """Take payment for the cart. Returns (total, change) on success.
 
-    Integration point: a successful payment reduces the stock of every
-    product sold, saves the menu, and records the sale to sales.csv."""
-    # --- 1. Check the rules FIRST, before changing anything. ---
-    # A rejected payment must never reduce stock or record a sale.
-    if len(storage.cart) == 0:
-        raise ValueError("The cart is empty - add items first.")
+# MANAGE ORDERS MENU
 
-    total = order_total()
-    if amount_paid < total:
-        # \n starts a new line, so the pop-up shows two lines.
-        raise ValueError(
-            f"The total is ${total:.2f} but only ${amount_paid:.2f} was given.\n"
-            f"Still owed: ${total - amount_paid:.2f}")
+def manage_orders():
 
-    # --- 2. Everything is valid: work out the change. ---
-    change = amount_paid - total
+    while True:
 
-    # --- 3. Paying for the order reduces the stock of each product. ---
-    for line in storage.cart:
-        storage.menu_items[line["name"]]["stock"] -= line["qty"]
-    storage.save_menu()
+        print("\n========== ORDER MANAGEMENT ==========")
+        print("1. Create Customer Order")
+        print("2. View Orders")
+        print("3. Back")
 
-    # --- 4. Record the sale permanently in sales.csv. ---
-    storage.append_sale(storage.cart, total, amount_paid, change)
+        choice = input("\nSelect an option: ").strip()
 
-    # --- 5. Empty the cart ready for the next customer. ---
-    storage.cart.clear()
+        if choice == "1":
+            create_order()
 
-    # Return two values at once (a tuple). The GUI receives them with:
-    #     total, change = orders.checkout(amount_paid)
-    return total, change
+        elif choice == "2":
+            view_orders()
+
+        elif choice == "3":
+            print("Returning to main menu...")
+            break
+
+        else:
+            print("Invalid choice. Please try again.")

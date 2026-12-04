@@ -1,2 +1,3 @@
-username,password,role
-admin,Anteiku123,Manager
+username,password
+admin,admin123
+staff,staff123
