@@ -1,0 +1,6 @@
+product_id,name,category,price
+P001,Espresso,Coffee,350.00
+P002,Cappuccino,Coffee,500.00
+P003,Latte,Coffee,550.00
+P004,Chocolate Cake,Pastry,450.00
+P005,Croissant,Pastry,300.00

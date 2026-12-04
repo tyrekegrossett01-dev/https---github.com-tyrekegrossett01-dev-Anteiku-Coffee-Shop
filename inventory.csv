@@ -1,0 +1,6 @@
+product_id,quantity,reorder_level
+P001,30,10
+P002,25,10
+P003,25,10
+P004,8,5
+P005,4,5

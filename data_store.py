@@ -8,6 +8,15 @@
 import csv
 import os
 
+# Folder this file is in. Every CSV file is kept here, so the program finds
+# its data no matter which folder it is started from.
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def get_path(filename):
+    """Return the full path of a data file inside the project folder."""
+    return os.path.join(BASE_DIR, filename)
+
 
 # ------------------------------------------
 # LOAD DATA
@@ -15,6 +24,8 @@ import os
 
 def load_data(filename):
     """Load data from a CSV file and return a list of dictionaries."""
+
+    filename = get_path(filename)
 
     if not os.path.exists(filename):
         return []
@@ -30,6 +41,8 @@ def load_data(filename):
 
 def save_data(filename, data, fieldnames=None):
     """Save a list of dictionaries to a CSV file."""
+
+    filename = get_path(filename)
 
     if fieldnames is None:
         if data:
@@ -50,6 +63,8 @@ def save_data(filename, data, fieldnames=None):
 
 def append_data(filename, data, fieldnames=None):
     """Append one or more records to a CSV file."""
+
+    filename = get_path(filename)
 
     if isinstance(data, dict):
         data = [data]

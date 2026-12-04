@@ -2,41 +2,56 @@
 CNS1001 Contemporary Programming - Project 2
 Anteiku Coffee Shop Management System - program entry point.
 
-Group members:
-    Tyreke Grossett  - validation.py, storage.py (users/menu), accounts.py,
-                       menu_manager.py, gui.py (all screens)
-    Courtney Welch   - storage.py (sales), orders.py, inventory.py,
-                       reports.py, this entry point
+Group members: Tyreke Grossett and Courtney Welch
+    Written together - main.py, inventory.py, reports.py, data_store.py,
+                       gui.py (Tyreke: dashboard design; Courtney: login,
+                       orders/payments, menu, inventory and reports windows)
+    Tyreke           - helpers.py, overall program design
+    Courtney         - this entry point, starter data, README and tests
 
-Run THIS file to start the program. All the modules must stay together in
-the same folder so they can import each other:
+Run THIS file to start the program. It asks which version to open:
+the window (tkinter) version or the terminal (text menu) version.
+Both use the same logic and the same CSV files.
+
+All the modules must stay together in the same folder:
 
     CNS1001_Project2_Group#_project.py   <- run this one
-    gui.py          - every tkinter window (the whole user interface)
-    storage.py      - shared data + reading/writing the CSV files
-    validation.py   - input validation helpers
-    accounts.py     - login and user management logic
-    menu_manager.py - menu and product management logic
-    orders.py       - order and payment processing logic
-    inventory.py    - inventory logic
-    reports.py      - sales report logic
+    gui.py         - window version: login, dashboard and every window
+    main.py        - terminal version + the shared logic (login, products,
+                     orders, payments)
+    inventory.py   - stock levels, restocking, low-stock alerts
+    reports.py     - sales reports and revenue
+    data_store.py  - reading and writing the CSV files
+    helpers.py     - input validation helpers (terminal version)
 
-Python version: 3.12 (works on any Python 3.8+ with tkinter installed)
-Only standard-library modules are used (tkinter, csv, os, datetime).
+Python version: 3.8 or newer with tkinter. Only standard-library modules
+are used (tkinter, csv, os, datetime, decimal, math).
 """
 
-import storage
+import main
 import gui
 
 
-def main():
-    """Program entry point: load the saved menu, then show the login screen.
-    From there gui.py takes over and keeps the program running until the
-    user chooses to exit."""
-    storage.load_menu()
-    gui.open_login_window()
+def start():
+    """Ask which version to run, then start it."""
+    print("========== ANTEIKU COFFEE SHOP ==========")
+    print("1. Window version (recommended)")
+    print("2. Terminal version")
+
+    while True:
+        choice = input("Select an option (1 or 2): ").strip()
+
+        if choice == "1":
+            gui.run()
+            break
+
+        if choice == "2":
+            main.main()
+            break
+
+        print("Invalid option. Please enter 1 or 2.")
 
 
-# Only run main() when this file is started directly (not when imported).
+# Only run the program when this file is started directly (not when imported).
 if __name__ == "__main__":
-    main()
+    start()

@@ -2,193 +2,212 @@
 
 CNS1001 Contemporary Programming – Project 2
 
-A desktop app for coffee shop staff. They log in, manage the menu, take orders
-and payments, track stock, and view daily sales reports. It is written in
-Python with a tkinter interface, and all data is saved to CSV files.
+This program helps coffee shop staff run the shop. Staff can:
+
+- log in
+- add and change products on the menu
+- take orders and payments
+- keep track of stock
+- see how much was sold
+
+It is written in Python. Everything is saved in CSV files (simple spreadsheet
+files), so nothing is lost when the program closes.
 
 ---
 
-## How to run
+## Group members and work split
 
-1. Install Python 3.12 (any Python 3.8+ with tkinter works).
-2. Keep all the `.py` files together in one folder.
-3. Run the project file:
+**Group members:** Tyreke Grossett and Courtney Welch
+
+| File | Written by |
+|---|---|
+| `main.py`, `inventory.py`, `reports.py`, `data_store.py`, `gui.py` | Tyreke and Courtney |
+| `helpers.py` | Tyreke |
+| `CNS1001_Project2_Group#_project.py`, starter data, README, tests | Courtney |
+
+- **Tyreke** came up with the program's design, wrote `helpers.py`, and
+  designed the dashboard.
+- **Courtney** wrote the stock checks, taking stock out when an order is paid,
+  saving the time and cashier with each sale, the sale details in the reports,
+  and the login screen and windows in `gui.py`. Courtney also wrote the start
+  file, starter data, README and tests.
+
+---
+
+## How to run it
+
+1. Install **Python 3.8 or newer**. Nothing else needs to be installed.
+2. Keep all the files together in **one folder**.
+3. Run this file:
 
    ```bash
    python "CNS1001_Project2_Group#_project.py"
    ```
 
-4. Log in with a saved account (see `users.csv`). If `users.csv` is missing, it
-   is created with the default account `admin` / `admin123`.
+4. Choose a version:
+   - **1** = Window version (buttons and windows)
+   - **2** = Terminal version (type numbers in a text menu)
 
-Only standard-library modules are used: `tkinter`, `csv`, `os`, `datetime`.
-Nothing needs installing.
+5. Log in with:
+
+   | Username | Password |
+   |---|---|
+   | `admin` | `Anteiku123` |
+
+   You get **3 tries**. After 3 wrong tries, the program closes.
 
 ---
 
-## How the code is organised
+## What you can do
 
-The program is split into **screens** (one file) and **logic** (several files).
-The screens never do the real work. They read what the user typed, call a logic
-function, and show the result.
+Both versions do the same things and save to the same files.
 
-```
-CNS1001_Project2_Group#_project.py   <- run this: main() starts everything
-        │
-        ▼
-     gui.py              every window and button (the user interface)
-        │  calls
-        ▼
-  ┌──────────────┬──────────────┬──────────────┬──────────────┐
-  accounts.py   menu_manager.py  orders.py    inventory.py   reports.py
-  (login)       (products)       (cart, pay)  (stock)        (daily report)
-  └──────────────┴──────┬───────┴──────────────┴──────────────┘
-                        │  all read/write data through
-                        ▼
-                    storage.py   ──►  users.csv, menu.csv, sales.csv
-                        ▲
-                 validation.py   (checks every typed value first)
-```
-
-| File | What it does | Owner |
+| Task | Window version | Terminal version |
 |---|---|---|
-| `CNS1001_Project2_Group#_project.py` | `main()`: loads the menu, opens the login screen | Courtney |
-| `gui.py` | Every tkinter window: login, main menu, menu, orders, inventory, reports | Tyreke |
-| `validation.py` | Checks typed text and numbers; raises `ValueError` with a friendly message | Tyreke |
-| `storage.py` | Shared data (`menu_items`, `cart`, `current_user`) and all CSV reading/writing | Tyreke (users/menu), Courtney (sales) |
-| `accounts.py` | Check login, create account, log out | Tyreke |
-| `menu_manager.py` | Add, update, remove products | Tyreke |
-| `orders.py` | Cart, stock check, checkout, change, record the sale | Courtney |
-| `inventory.py` | Stock levels, LOW / OUT OF STOCK flags, restock | Courtney |
-| `reports.py` | Check the report date, build the daily sales report | Courtney |
+| See products | **Menu Management** | Option **1** |
+| Add a product | **Menu Management**: fill in the form, click *Add New Product* | Option **2** |
+| Change a product | **Menu Management**: click a product, edit it, click *Update Selected* | Option **3** |
+| Take an order | **Take Order / Payments** → *New Order* tab | Option **4** |
+| Take a payment | **Take Order / Payments** → *Payments* tab | Option **5** |
+| Check and add stock | **Inventory Management** | Option **6** |
+| See sales | **Sales Reports** | Option **7** |
+| See all orders | **Take Order / Payments** → *All Orders* tab | Option **8** |
+| Leave | **Log Out** or **Exit** | Option **9** |
 
 ---
 
-## The main pattern: errors become pop-ups
+## How an order works
 
-Every rule in the program works the same way:
+1. **Create the order.** Pick a product and how many.
+   The program says no if there isn't enough stock.
+   The order gets a number (`ORD001`, `ORD002`, …) and is marked **Pending**.
 
-1. A logic function finds a problem (empty cart, not enough stock, underpayment,
-   bad date) and **raises** `ValueError("friendly message")`.
-2. The button handler in `gui.py` wraps the call in `try / except ValueError`.
-3. The message is shown in a warning pop-up, and the program keeps running.
+2. **Take the payment.** Pick the order and type how much the customer paid.
+   - Paid too little → the program says how much is still owed, and the order
+     stays Pending.
+   - Paid enough → the program works out the change and prints a receipt.
 
-So bad input can never crash the program.
+3. **Everything updates by itself.** The items are taken out of stock, the
+   order is marked **Paid**, and the sale is saved for the sales report.
+
+---
+
+## Stock levels
+
+Every product has a **reorder level**, the number at which it should be
+restocked.
+
+| Stock | Status | Colour in the window version |
+|---|---|---|
+| 0 | OUT OF STOCK | Red |
+| At or below the reorder level | LOW | Yellow |
+| Above the reorder level | OK | No colour |
+
+---
+
+## Sales reports
+
+- **Daily report:** all sales for one day, with the number of sales, total
+  money made and average sale. Leave the date blank for today.
+- **All sales:** the same, for every sale ever made.
+
+If there are no sales for that day, the report says so.
+
+---
+
+## The files
+
+### Code files
+
+| File | What it does |
+|---|---|
+| `CNS1001_Project2_Group#_project.py` | **Start here.** Asks which version to open |
+| `gui.py` | The window version (every screen and button) |
+| `main.py` | The terminal version, plus the main rules for login, products, orders and payments |
+| `inventory.py` | Stock: checking it, adding it, taking it away when something sells |
+| `reports.py` | Sales reports |
+| `data_store.py` | Reads and saves the CSV files |
+| `helpers.py` | Checks what the user types in the terminal version |
+
+Both versions use the **same rules** from `main.py`, `inventory.py` and
+`reports.py`. Only the screens are different.
+
+### Data files
+
+| File | What it stores |
+|---|---|
+| `users.csv` | Staff usernames and passwords |
+| `menu.csv` | Products: ID, name, category, price |
+| `inventory.csv` | How many of each product are in stock, and its reorder level |
+| `orders.csv` | Every order and whether it is Pending or Paid |
+| `sales.csv` | Every payment: amount, change, date, time and who took it |
+
+`orders.csv` and `sales.csv` are made automatically the first time they are
+needed.
+
+---
+
+## What happens when someone types something wrong
+
+The program **never crashes** on bad input. It explains the problem and
+nothing is saved.
+
+- **Window version:** a warning box pops up.
+- **Terminal version:** an error message is shown and it asks again.
+
+Examples: letters typed as a price, a negative quantity, ordering more than is
+in stock, paying too little, or a date in the wrong format.
+
+How it works in the code: when a rule is broken, the code raises a
+`ValueError` with a friendly message. The screen catches it and shows it:
 
 ```python
-# gui.py (button handler)
 try:
-    total, change = orders.checkout(amount_paid)
+    order, total, change = shop.pay_order(order_id, amount_paid, current_user)
 except ValueError as error:
     messagebox.showwarning("Payment problem", str(error))
-    return
 ```
 
 ---
 
-## The data
+## Tests
 
-### In memory (`storage.py`)
+All tests were run with the starter data, and all passed.
 
-| Name | Type | Example |
-|---|---|---|
-| `menu_items` | dictionary: product name → price and stock | `{"Latte": {"price": 550.0, "stock": 20}}` |
-| `cart` | list of dictionaries, one per order line | `[{"name": "Latte", "qty": 2, "price": 550.0}]` |
-| `current_user` | dictionary | `{"username": "admin"}` |
+### Window version (2026-12-04)
 
-### On disk (CSV files, same folder as the program)
-
-| File | Columns | Written when |
-|---|---|---|
-| `users.csv` | `username, password` | an account is created |
-| `menu.csv` | `name, price, stock` | a product is added, updated, removed, sold or restocked |
-| `sales.csv` | `date, time, cashier, items, total, paid, change` | a payment is accepted |
-
-If `menu.csv` is missing, a starter menu of 5 products is created.
-`sales.csv` is created on the first sale.
-
----
-
-## What happens step by step
-
-### 1. Start-up
-`main()` calls `storage.load_menu()` to read `menu.csv` into `menu_items`, then
-`gui.open_login_window()`.
-
-### 2. Login
-The username and password are checked by `accounts.check_login()` against
-`users.csv`. On success, `current_user` is set and the main menu opens.
-The main menu's `mainloop()` keeps the program running until **Exit**.
-
-### 3. Menu management
-Staff add, update or remove products. Each change goes through
-`menu_manager.py` and is saved straight away with `storage.save_menu()`.
-
-### 4. Taking an order (`orders.py`)
-1. **Add to cart:** `add_to_cart(name, qty)` works out
-   `available = stock − quantity already in the cart`. If `qty` is more than
-   that, it raises `"Only N x Product available."`. If the product is already in
-   the cart, its quantity goes up; otherwise a new line is added.
-2. **Running total:** `order_total()` adds up `qty × price` for every line.
-3. **Checkout:** `checkout(amount_paid)` checks the rules **before** changing
-   anything:
-   - empty cart → error
-   - paid less than the total → error showing how much is still owed
-   - otherwise: change = paid − total, stock goes down for each product,
-     `menu.csv` is saved, the sale is written to `sales.csv`, and the cart is
-     emptied. It returns `(total, change)`.
-
-### 5. Inventory (`inventory.py`)
-`stock_lines()` lists every product with a flag:
-
-| Stock | Shown as |
-|---|---|
-| 0 | `<< OUT OF STOCK` |
-| 1 to 5 (`LOW_STOCK_LEVEL`) | `<< LOW - restock soon` |
-| more than 5 | no flag |
-
-`restock(name, amount)` adds stock and saves the menu.
-
-### 6. Sales report (`reports.py`)
-1. `resolve_report_date(typed)`: blank means today. Otherwise the date must be
-   `YYYY-MM-DD`, or a friendly error is raised.
-2. `build_report(date)` reads `sales.csv`, keeps that day's sales, and lists
-   each one with the time, cashier, items, total, amount paid and change.
-   It ends with the number of sales, total revenue and average sale.
-   If there are no sales, it says so (which also avoids dividing by zero).
-
-Example:
-
-```
-SALES REPORT FOR 2026-12-01
-================================================
-
-1. 10:42:17  by admin
-   2x Latte
-   Total: $1100.00   Paid: $1500.00   Change: $400.00
-
-================================================
-Number of sales: 1
-Total revenue:   $1100.00
-Average sale:    $1100.00
-```
-
-### 7. Log out / Exit
-**Log Out** clears `current_user` and returns to the login screen.
-**Exit** closes the program.
-
----
-
-## Planned tests
-
-Fill in the actual output and Pass/Fail after running each test in the app.
-
-| Test | Input | Expected | Type | Actual | Pass/Fail |
+| Test | What we did | What should happen | Type | What happened | Result |
 |---|---|---|---|---|---|
-| Valid login | correct username / password | Main menu opens | Valid | | |
-| Letters as price | Price `abc` | "Price must be a number" warning | Invalid | | |
-| Negative quantity | Quantity `-3` | "must be at least 1" warning | Invalid | | |
-| Empty product name | Name left blank | "cannot be empty" warning | Empty | | |
-| Exact payment | Pay exactly the total | Accepted, change $0.00 | Boundary | | |
-| Underpayment | Pay less than total | Warning, sale not saved | Invalid | | |
-| More than stock | Stock 5, quantity 6 | "Only 5 available" warning | Boundary | | |
+| Correct login | `admin` / `Anteiku123` | Dashboard opens | Valid | "Logged in as: admin" | Pass |
+| 3 wrong passwords | `admin` / `bad` three times | Locked out | Invalid | "Attempts remaining: 2", then 1, then "Maximum login attempts reached" | Pass |
+| Log out | Clicked Log Out | Back to login | Valid | Login screen opened | Pass |
+| Letters as price | Price `abc` | Warning | Invalid | "Price must be a number." | Pass |
+| Same product ID twice | Added `P007` twice | Warning | Invalid | "Product ID P007 already exists." | Pass |
+| Change a price | Espresso → `375` | Shows $375.00 | Valid | "$375.00" | Pass |
+| No product picked | Clicked Create Order | Warning | Empty | "Please select a product in the list first." | Pass |
+| Too many ordered | 9 croissants, only 4 in stock | Warning | Boundary | "Not enough stock. Only 4 available." | Pass |
+| Negative quantity | `-2` | Warning | Invalid | "Quantity must be greater than zero." | Pass |
+| Paid too little | Total $750, paid $500 | Order stays Pending | Invalid | "Still owed: $250.00" | Pass |
+| Paid too much | Total $750, paid $1000 | Change $250 | Valid | Change $250.00, stock 30 → 28 | Pass |
+| Restock 0 | Added `0` | Warning | Boundary | "Quantity to add must be greater than zero." | Pass |
+| Bad date | `2026-13-45` | Warning | Invalid | "Invalid date. Use YYYY-MM-DD…" | Pass |
+| Day with no sales | `2020-01-01` | "No sales recorded." | Boundary | "No sales recorded." | Pass |
+
+### Terminal version (2026-12-03)
+
+| Test | What we did | What should happen | Type | What happened | Result |
+|---|---|---|---|---|---|
+| Correct login | `admin` / `Anteiku123` | Dashboard opens | Valid | "Login successful" | Pass |
+| Wrong password | `wrong` / `wrong` | Error, 2 tries left | Invalid | "Attempts remaining: 2" | Pass |
+| Letters as price | Price `abc` | Error, asks again | Invalid | "Please enter a valid numerical value." | Pass |
+| Negative price | Price `-5` | Error, asks again | Invalid | "Value must be at least 0.01." | Pass |
+| Negative quantity | `-3` | Error, asks again | Invalid | "Enter a whole number of at least 1." | Pass |
+| Too many ordered | 9 croissants, only 4 in stock | Order refused | Boundary | "Not enough stock. Only 4 available." | Pass |
+| Paid too little | Total $1200, paid $1000 | Order stays Pending | Invalid | "Still owed: $200.00" | Pass |
+| Paid exactly | Total $1200, paid $1200 | Change $0.00 | Boundary | Change $0.00, stock 25 → 23 | Pass |
+| Paid too much | Total $2250, paid $3000 | Change $750.00 | Valid | Change $750.00 | Pass |
+| Low stock | 4 croissants, reorder level 5 | Shows LOW | Boundary | "4 units remaining - LOW" | Pass |
+| Restock | Added 20 croissants | Stock 4 → 24 | Valid | "New quantity: 24" | Pass |
+| Bad date | `2026-13-45` | Error | Invalid | "Invalid date. Use YYYY-MM-DD." | Pass |
+| Today's report | Pressed Enter | Today's sales | Valid | 2 sales, $3450.00 | Pass |
+| Wrong menu number | `99` | Error, menu again | Invalid | "Invalid option. Please select 1-9." | Pass |

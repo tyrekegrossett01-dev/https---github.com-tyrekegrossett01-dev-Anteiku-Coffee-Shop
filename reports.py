@@ -6,23 +6,72 @@ reports.py
 Handles sales reports and revenue calculations.
 """
 
-import csv
-import os
 from datetime import datetime, date
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-SALES_FILE = os.path.join(BASE_DIR, "sales.csv")
+from data_store import load_data
+
+SALES_FILE = "sales.csv"
 
 
 def load_sales():
-    """Load sales records from sales.csv."""
+    """Load sales records from sales.csv (empty list if no sales yet)."""
 
-    if not os.path.exists(SALES_FILE):
-        return []
+    return load_data(SALES_FILE)
 
-    with open(SALES_FILE, "r", newline="", encoding="utf-8") as file:
-        reader = csv.DictReader(file)
-        return list(reader)
+
+def to_number(value):
+    """Turn a CSV value into a number, using 0 if it is blank or invalid."""
+
+    try:
+        return float(value or 0)
+    except (ValueError, TypeError):
+        return 0.0
+
+
+def format_sale(sale):
+    """Return one sales record as text (columns written by pay_order)."""
+
+    return (
+        "----------------------------------\n"
+        f"Order Number: {sale.get('order_id', 'N/A')}\n"
+        f"Date: {sale.get('date', 'N/A')}   Time: {sale.get('time', 'N/A')}\n"
+        f"Cashier: {sale.get('cashier', 'N/A')}\n"
+        f"Item: {sale.get('quantity', '0')} x "
+        f"{sale.get('product_name', 'N/A')}\n"
+        f"Total: ${to_number(sale.get('total')):.2f}\n"
+        f"Amount Paid: ${to_number(sale.get('amount_paid')):.2f}\n"
+        f"Change: ${to_number(sale.get('change')):.2f}"
+    )
+
+
+def print_sale(sale):
+    """Display one sales record."""
+
+    print(format_sale(sale))
+
+
+def build_report_text(sales, title):
+    """Return a whole report (summary + every sale) as text.
+
+    Used by the Sales Reports window in gui.py.
+    """
+
+    text = f"{title}\n" + "=" * 42 + "\n"
+
+    # Checking for no sales here also stops a divide-by-zero below.
+    if not sales:
+        return text + "No sales recorded.\n"
+
+    revenue = get_total_revenue(sales)
+
+    text += f"Number of Transactions: {len(sales)}\n"
+    text += f"Total Revenue: ${revenue:.2f}\n"
+    text += f"Average Sale: ${revenue / len(sales):.2f}\n\n"
+
+    for sale in sales:
+        text += format_sale(sale) + "\n"
+
+    return text
 
 
 def get_total_revenue(sales):
@@ -76,14 +125,7 @@ def display_sales_report():
     print("\n========== SALES RECORDS ==========")
 
     for sale in sales:
-        print("----------------------------------")
-        print("Date:", sale.get("date", "N/A"))
-        print("Time:", sale.get("time", "N/A"))
-        print("Cashier:", sale.get("cashier", "N/A"))
-        print("Items:", sale.get("items", "N/A"))
-        print("Total: $", sale.get("total", "0"))
-        print("Amount Paid: $", sale.get("paid", "0"))
-        print("Change: $", sale.get("change", "0"))
+        print_sale(sale)
 
 
 def display_daily_report():
@@ -118,6 +160,11 @@ def display_daily_report():
     print("Number of Transactions:", len(daily_sales))
     print(f"Total Revenue: ${revenue:.2f}")
     print(f"Average Sale: ${revenue / len(daily_sales):.2f}")
+
+    print("\n========== SALES FOR THIS DATE ==========")
+
+    for sale in daily_sales:
+        print_sale(sale)
 
 
 def manage_reports():
