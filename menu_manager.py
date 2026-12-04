@@ -18,23 +18,37 @@ def find_product(products, product_id):
             return product
     return None
 
-
 def view_products():
     """Display all available products."""
     products = load_data(MENU_FILE)
 
     print("\n========== PRODUCT LIST ==========")
 
-    if not products:
+    valid_products = []
+
+    for product in products:
+
+        # Skip repeated CSV header rows
+        if product["product_id"].strip().lower() == "product_id":
+            continue
+
+        try:
+            price = float(product["price"])
+        except (ValueError, TypeError):
+            print("Skipping invalid product record:", product)
+            continue
+
+        valid_products.append(product)
+
+        print("----------------------------------")
+        print("Product ID:", product["product_id"])
+        print("Name:", product["name"])
+        print("Category:", product["category"])
+        print("Price: ${:.2f}".format(price))
+        print("Stock:", get_stock(product["product_id"]))
+
+    if not valid_products:
         print("No products available.")
-    else:
-        for product in products:
-            print("----------------------------------")
-            print("Product ID:", product["product_id"])
-            print("Name:", product["name"])
-            print("Category:", product["category"])
-            print("Price: ${:.2f}".format(float(product["price"])))
-            print("Stock:", get_stock(product["product_id"]))
 
     print("----------------------------------")
     input("Press Enter to return to the menu...")
