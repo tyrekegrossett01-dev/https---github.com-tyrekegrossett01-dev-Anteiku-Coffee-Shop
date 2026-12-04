@@ -1,6 +1,6 @@
 product_id,quantity,reorder_level
 101,30,5
-102,25,5
+102,24,5
 103,20,5
 104,18,5
 105,15,5
