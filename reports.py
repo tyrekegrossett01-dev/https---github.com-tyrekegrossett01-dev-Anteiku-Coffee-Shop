@@ -217,3 +217,50 @@ def manage_reports():
 
         else:
             print("Invalid choice. Please try again.")
+
+
+# =========================================
+# FUNCTIONS USED BY THE WINDOW VERSION (gui.py)
+# =========================================
+
+def get_daily_sales(sales, report_date):
+    """Return only the sales made on report_date (YYYY-MM-DD)."""
+    return [sale for sale in sales if sale.get("date") == report_date]
+
+
+def build_report_text(sales, title):
+    """Build a sales report as text for the report window."""
+    lines = ["=" * 46, title, "=" * 46]
+
+    if not sales:
+        lines.append("No sales recorded for this period.")
+        return "\n".join(lines)
+
+    total_revenue = 0
+    total_items = 0
+    product_totals = {}
+
+    for sale in sales:
+        amount = float(sale.get("total", 0))
+        quantity = int(sale.get("quantity", 0))
+        name = sale.get("product_name", "Unknown")
+
+        total_revenue += amount
+        total_items += quantity
+        product_totals[name] = product_totals.get(name, 0) + quantity
+
+        lines.append(
+            f"{sale.get('order_id', ''):<7} {name:<20} "
+            f"x{quantity:<3} ${amount:>9.2f}"
+        )
+
+    best_name, best_quantity = max(product_totals.items(),
+                                   key=lambda item: item[1])
+
+    lines.append("-" * 46)
+    lines.append(f"Number of sales:  {len(sales)}")
+    lines.append(f"Items sold:       {total_items}")
+    lines.append(f"Total revenue:    ${total_revenue:.2f}")
+    lines.append(f"Best seller:      {best_name} ({best_quantity} sold)")
+
+    return "\n".join(lines)

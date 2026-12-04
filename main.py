@@ -190,15 +190,7 @@ def save_new_order(product_id, quantity):
         "date": datetime.now().strftime("%Y-%m-%d"),
         "status": "Pending"
     }
-    print("Saving order to:", get_path(ORDERS_FILE))
-    print("Order data:", new_order)
-
-    try:
-        append_data(ORDERS_FILE, new_order, fieldnames=ORDER_FIELDS)
-        print("Orders now in file:", load_data(ORDERS_FILE))
-    except Exception as error:
-        print("SAVE ERROR:", error)
-        raise
+    append_data(ORDERS_FILE, new_order, fieldnames=ORDER_FIELDS)
 
     return new_order
 
@@ -243,10 +235,9 @@ def pay_order(order_id, amount_paid, cashier):
     # Take the items out of stock. If there is not enough stock left
     # (another order may have used it), deduct_stock raises ValueError
     # and nothing is saved.
-    deduct_stock(
-    selected_order["product_id"],
-    int(selected_order["quantity"])
-)
+    if not deduct_stock(selected_order["product_id"],
+                        int(selected_order["quantity"])):
+        raise ValueError("Not enough stock left to complete this order.")
 
     change = amount_paid - total
     now = datetime.now()

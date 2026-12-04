@@ -107,7 +107,19 @@ def append_data(filename, data, records=None, fieldnames=None):
         not file_exists or os.path.getsize(filename) == 0
     )
 
+    # Make sure the new row starts on its own line, even if the file
+    # was saved without a newline at the end.
+    if not write_header:
+        with open(filename, "rb") as existing:
+            existing.seek(-1, os.SEEK_END)
+            needs_newline = existing.read(1) not in (b"\n", b"\r")
+    else:
+        needs_newline = False
+
     with open(filename, "a", newline="", encoding="utf-8") as file:
+        if needs_newline:
+            file.write("\r\n")
+
         writer = csv.DictWriter(file, fieldnames=fieldnames)
 
         if write_header:

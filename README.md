@@ -45,7 +45,10 @@ Its main features include:
 5. The system processes the requested operation and updates the relevant records.
 6. Staff can return to the main menu or exit the application.
 
-*Implementation note: The current version being developed uses a terminal-based menu. The project plan specifies a Tkinter graphical interface, so the final interface must be checked and completed before submission.*
+The system has two interfaces that share the same logic and CSV files:
+
+- **Window version (Tkinter):** the recommended version, with a login screen, dashboard, and separate windows for orders and payments, menu management, inventory and sales reports.
+- **Terminal version:** a text menu that offers the same functions.
 
 ## E. Programming Concepts Used
 
@@ -100,12 +103,19 @@ CSV files allow information to remain available after the program closes.
 2. Open the project folder in Visual Studio Code.
 3. Open the terminal.
 4. Confirm that Python is installed.
-5. Navigate to the folder containing `main.py`.
+5. Navigate to the project folder.
 6. Run the application using:
 
 ```bash
-python main.py
+python "CNS1001_Project2_Group#_project.py"
 ```
+
+7. Enter `1` for the window version (recommended) or `2` for the terminal version.
+
+All `.py` and `.csv` files must stay in the same folder.
+
+**Default login accounts:**
+
 | Username | Password   |
 |----------|------------|
 | admin    | admin123   |
@@ -120,47 +130,114 @@ python main.py
 | csv | Reads and writes information stored in CSV files. |
 | datetime | Handles dates and times for orders and sales records. |
 | os | Checks whether data files exist and supports file handling. |
+| math | Rejects non-numeric values such as `inf` and `nan` in the window version. |
+| decimal | Validates currency amounts in the terminal version. |
 
-The project also uses Python's built-in functionality for input validation, calculations and data processing.
-
-*Note: The current terminal-based modules use `csv`, `os` and `datetime`. Tkinter should only be described as implemented after the graphical interface has actually been completed.*
+All libraries are part of Python's standard library, so nothing needs to be installed with `pip`. On some Linux systems Tkinter must be installed separately (for example, `sudo apt install python3-tk`).
 
 ## H. Sample Inputs and Outputs
 
-Screenshots should be inserted in this section after testing the completed application.
+The screenshots below were taken while testing the window version of the application on Windows 11.
 
-Suggested screenshots:
+**1. Login screen**
 
-1. Login screen.
-2. Main dashboard or menu.
-3. Menu management.
-4. Adding or updating a product.
-5. Customer order.
-6. Payment confirmation.
-7. Inventory display.
-8. Low-stock report.
-9. Daily sales report.
+![Login screen](screenshots/01a_login_screen.png)
 
-Each screenshot should have a short caption explaining what it demonstrates.
+*Valid username and password entered. The password is masked.*
+
+**2. Main dashboard**
+
+![Main dashboard](screenshots/02_dashboard.png)
+
+*The dashboard opens after a successful login and shows the logged-in user.*
+
+**3. Menu management**
+
+![Menu management](screenshots/03_menu_management.png)
+
+*Products are listed with their ID, category, price and current stock.*
+
+**4. Adding a product**
+
+![Adding a product](screenshots/05_add_product.png)
+
+*Input: ID `116`, name `Iced Coffee`, category `Coffee`, price `500`, stock `20`, reorder level `5`. Output: *Product added successfully!**
+
+**5. Updating a product**
+
+![Updating a product](screenshots/06_update_product.png)
+
+*Input: price for product 116 changed to `520`. Output: *Product updated successfully!**
+
+**6. Customer order**
+
+![Customer order](screenshots/09_customer_order.png)
+
+*Input: product 103 (Cappuccino), quantity `2`. Output: order ORD001 saved, total $1000.00, status Pending.*
+
+**7. Pending orders**
+
+![Pending orders](screenshots/10_pending_orders.png)
+
+*The Payments tab lists every order that has not yet been paid.*
+
+**8. Payment confirmation**
+
+![Payment confirmation](screenshots/12_payment_receipt.png)
+
+*Input: `1500` paid for ORD001. Output: receipt showing an amount due of $1000.00 and change of $500.00.*
+
+**9. All orders**
+
+![All orders](screenshots/14_all_orders.png)
+
+*After payment, every order shows the status Paid.*
+
+**10. Inventory display**
+
+![Inventory display](screenshots/15_inventory.png)
+
+*Stock dropped after the sales. Cappuccino went from 20 to 18. Low items are highlighted in yellow and out-of-stock items in red.*
+
+**11. Low-stock report**
+
+![Low-stock report](screenshots/16_low_stock.png)
+
+*With *Show low stock only* ticked, only Cheesecake (2 left, reorder level 3) is listed.*
+
+**12. Restocking**
+
+![Restocking](screenshots/17_restock.png)
+
+*Input: `10` added to Cheesecake. Output: *Stock updated successfully. New quantity: 12**
+
+**13. Daily sales report**
+
+![Daily sales report](screenshots/18_daily_sales_report.png)
+
+*Today's sales with the number of sales, items sold, total revenue ($3550.00) and best seller.*
 
 ## I. Manual Testing and Validation Table
 
 The following test cases are based on the project testing plan.
 
-| Test Case | Input | Expected Output | Actual Output | Result |
-|---|---|---|---|---|
-| Valid login | Correct username and password | Dashboard opens | To be completed | Pending |
-| Wrong password | Correct username, incorrect password | Error message; remains on login | To be completed | Pending |
-| Empty login | Both fields blank | Error message; no crash | To be completed | Pending |
-| Invalid product price | Enter `abc` as the price | Error message; product not added | To be completed | Pending |
-| Valid order | Valid products, quantities and sufficient payment | Correct total and change; stock reduced; sale saved | To be completed | Pending |
-| Zero quantity | Enter `0` | Error message; item not added | To be completed | Pending |
-| Quantity above stock | Request more than available stock | Order rejected; stock unchanged | To be completed | Pending |
-| Underpayment | Payment below the order total | Payment rejected; order remains open | To be completed | Pending |
-| Exact payment | Payment equal to the order total | Payment accepted; change is $0.00 | To be completed | Pending |
-| Report with no sales | Select a date with no recorded sales | No-sales message; no crash | To be completed | Pending |
+| Test Case | Input | Expected Output | Actual Output | Result | Evidence |
+|---|---|---|---|---|---|
+| Valid login | Username `admin`, password `admin123` | Dashboard opens | Dashboard opened showing *Logged in as: admin* | Pass | [01a](screenshots/01a_login_screen.png), [02](screenshots/02_dashboard.png) |
+| Wrong password | Username `admin`, password `wrongpass` | Error message; remains on login | *Invalid username or password. Attempts remaining: 2* and the login screen stayed open | Pass | [01c](screenshots/01c_wrong_password.png) |
+| Empty login | Both fields blank | Error message; no crash | *Please enter a username and password.* and no crash | Pass | [01b](screenshots/01b_empty_login.png) |
+| Invalid product price | Enter `abc` as the price | Error message; product not added | *Price must be a number.* and the product was not added | Pass | [04](screenshots/04_invalid_price.png) |
+| Valid order | 2 x Cappuccino ($500 each), paid `1500` | Correct total and change; stock reduced; sale saved | Total $1000.00, change $500.00, stock 20 → 18, sale saved to `sales.csv` | Pass | [09](screenshots/09_customer_order.png), [12](screenshots/12_payment_receipt.png), [15](screenshots/15_inventory.png) |
+| Zero quantity | Enter `0` | Error message; item not added | *Quantity must be greater than zero.* and no order was created | Pass | [07](screenshots/07_zero_quantity.png) |
+| Quantity above stock | Request `999` Cappuccinos (20 in stock) | Order rejected; stock unchanged | *Not enough stock. Only 20 available.* and the stock stayed at 20 | Pass | [08](screenshots/08_quantity_above_stock.png) |
+| Underpayment | `500` paid for a $1000.00 order | Payment rejected; order remains open | *Insufficient payment. Still owed: $500.00. The order remains pending.* | Pass | [11](screenshots/11_underpayment.png) |
+| Exact payment | `350` paid for a $350.00 order | Payment accepted; change is $0.00 | Payment successful, change $0.00 | Pass | [13](screenshots/13_exact_payment.png) |
+| Report with no sales | Date `2026-01-01` | No-sales message; no crash | *No sales recorded for this period.* and no crash | Pass | [19](screenshots/19_report_no_sales.png) |
+| Update product | New price `520` for product 116 | Price updated and saved | *Product updated successfully!* and the price changed to $520.00 | Pass | [06](screenshots/06_update_product.png) |
+| Low-stock alert | Cheesecake reduced to 2 (reorder level 3) | Item flagged as LOW | Shown as LOW with *LOW STOCK ALERT: 1 product(s) need restocking.* | Pass | [16](screenshots/16_low_stock.png) |
+| Restock | Add `10` to Cheesecake | Stock increased | *Stock updated successfully. New quantity: 12* | Pass | [17](screenshots/17_restock.png) |
 
-Actual outputs and Pass/Fail results must be entered after each test is performed. Screenshots should be included as evidence.
+All 13 test cases passed. Testing was done on 4 December 2026 on Windows 11 (Python 3.13), using the window version of the program.
 
 ## J. Challenges and Lessons Learned
 
@@ -183,7 +260,7 @@ AI tools were used during the development process to assist with programming con
 | AI Tool | Type of Assistance | How the Assistance Was Checked |
 |---|---|---|
 | ChatGPT | Assistance with Python code, module development, explanations and debugging | Suggested code was reviewed, compared with project requirements and tested in the application. |
-| Claude | Assistance with project planning and organisation | The generated plan was reviewed against the assignment requirements. |
+| Claude | Assistance with project planning and organisation, fixing bugs found during testing, running the test cases and capturing screenshots | The generated plan was reviewed against the assignment requirements. Bug fixes were reviewed and every test case was rerun after the fixes. |
 
 
 **References**

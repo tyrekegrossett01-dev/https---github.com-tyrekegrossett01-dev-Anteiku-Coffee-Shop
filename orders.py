@@ -167,7 +167,7 @@ def create_order():
     append_data(
         ORDERS_FILE,
         order,
-        ORDER_FIELDS
+        fieldnames=ORDER_FIELDS
     )
 
     print("\nOrder created successfully!")

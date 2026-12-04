@@ -535,7 +535,7 @@ def open_inventory_window(main_window):
     alert_label.pack()
 
     def refresh():
-        stock = inventory.load_inventory()
+        stock = inventory.inventory_by_id()
         names = inventory.get_product_names()
 
         if low_only.get():
@@ -553,7 +553,7 @@ def open_inventory_window(main_window):
 
         fill_table(table, rows, tags)
 
-        low_count = len(inventory.low_stock_items(inventory.load_inventory()))
+        low_count = len(inventory.low_stock_items(inventory.inventory_by_id()))
         if low_count:
             alert_label.config(
                 text=f"LOW STOCK ALERT: {low_count} product(s) need restocking.")
@@ -572,7 +572,7 @@ def open_inventory_window(main_window):
             product_id = selected_values(table, "a product")[0]
             amount = read_number(amount_entry, "Quantity to add", whole=True)
             new_quantity = inventory.restock(
-                inventory.load_inventory(), product_id, amount)
+                inventory.inventory_by_id(), product_id, amount)
         except ValueError as error:
             messagebox.showwarning("Restock", str(error), parent=window)
             return

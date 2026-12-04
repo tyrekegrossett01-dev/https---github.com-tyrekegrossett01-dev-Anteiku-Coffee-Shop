@@ -69,7 +69,7 @@ def add_stock_record(product_id, quantity, reorder_level=5):
     append_data(
         INVENTORY_FILE,
         new_record,
-        INVENTORY_FIELDS
+        fieldnames=INVENTORY_FIELDS
     )
 
 
@@ -284,3 +284,69 @@ def manage_inventory():
 
         else:
             print("Invalid choice. Please try again.")
+
+
+# =========================================
+# FUNCTIONS USED BY THE WINDOW VERSION (gui.py)
+# =========================================
+
+def inventory_by_id():
+    """Return the inventory as a dictionary keyed by product ID.
+
+    Each value is {"quantity": int, "reorder_level": int}.
+    """
+    stock = {}
+
+    for item in load_inventory():
+        stock[item["product_id"]] = {
+            "quantity": int(item["quantity"]),
+            "reorder_level": int(item["reorder_level"])
+        }
+
+    return stock
+
+
+def get_product_names():
+    """Return a dictionary of product ID -> product name from menu.csv."""
+    return {
+        product["product_id"]: product["name"]
+        for product in load_data("menu.csv")
+    }
+
+
+def stock_status(details):
+    """Return OK, LOW or OUT OF STOCK for one inventory record."""
+    if details["quantity"] == 0:
+        return "OUT OF STOCK"
+
+    if details["quantity"] <= details["reorder_level"]:
+        return "LOW"
+
+    return "OK"
+
+
+def low_stock_items(stock):
+    """Return only the products at or below their reorder level."""
+    return {
+        product_id: details
+        for product_id, details in stock.items()
+        if details["quantity"] <= details["reorder_level"]
+    }
+
+
+def restock(stock, product_id, amount):
+    """Add stock to a product, save inventory.csv, return the new quantity.
+
+    Raises ValueError if the product is not found or the amount is invalid.
+    """
+    if amount <= 0:
+        raise ValueError("Quantity to add must be greater than zero.")
+
+    if product_id not in stock:
+        raise ValueError("Product not found in inventory.")
+
+    new_quantity = stock[product_id]["quantity"] + amount
+
+    add_stock_record(product_id, amount, stock[product_id]["reorder_level"])
+
+    return new_quantity
