@@ -1,19 +1,9 @@
-# ==========================================
-# ANTEIKU COFFEE SHOP MANAGEMENT SYSTEM
-# File: main.py
-# Main Application (terminal menu)
-#
-# The "logic" functions in this file (check_login, create_product,
-# update_product_details, save_new_order, pay_order) do the real work
-# and raise ValueError with a friendly message when a rule is broken.
-# Both the terminal menus below and the windows in gui.py use them,
-# so the two versions always behave the same way.
-# ==========================================
-
 from datetime import datetime
 
 # Import reusable functions
-from data_store import load_data, save_data, append_data
+from orders import manage_orders
+from menu_manager import manage_menu
+from data_store import load_data, save_data, append_data, get_path
 from helpers import (
     get_text,
     get_positive_number,
@@ -30,9 +20,7 @@ from inventory import (
 from reports import manage_reports
 
 
-# ------------------------------------------
 # CSV FILES AND THEIR COLUMNS
-# ------------------------------------------
 
 MENU_FILE = "menu.csv"
 ORDERS_FILE = "orders.csv"
@@ -68,13 +56,10 @@ SALES_FIELDS = [
 
 MAX_LOGIN_ATTEMPTS = 3
 
-# The username of whoever is logged in (saved with each sale).
 current_user = ""
 
 
-# ==========================================
 # LOGIC FUNCTIONS (used by the terminal menus AND gui.py)
-# ==========================================
 
 def check_login(username, password):
     """Return True if the username and password match an account."""
@@ -121,7 +106,7 @@ def create_product(product_id, name, category, price,
         "price": f"{price:.2f}"
     }
 
-    append_data(MENU_FILE, new_product, MENU_FIELDS)
+    append_data(MENU_FILE, new_product, fieldnames=MENU_FIELDS)
 
     # Every product also needs a stock record in inventory.csv
     add_stock_record(product_id, quantity, reorder_level)
@@ -205,8 +190,15 @@ def save_new_order(product_id, quantity):
         "date": datetime.now().strftime("%Y-%m-%d"),
         "status": "Pending"
     }
+    print("Saving order to:", get_path(ORDERS_FILE))
+    print("Order data:", new_order)
 
-    append_data(ORDERS_FILE, new_order, ORDER_FIELDS)
+    try:
+        append_data(ORDERS_FILE, new_order, fieldnames=ORDER_FIELDS)
+        print("Orders now in file:", load_data(ORDERS_FILE))
+    except Exception as error:
+        print("SAVE ERROR:", error)
+        raise
 
     return new_order
 
@@ -251,10 +243,10 @@ def pay_order(order_id, amount_paid, cashier):
     # Take the items out of stock. If there is not enough stock left
     # (another order may have used it), deduct_stock raises ValueError
     # and nothing is saved.
-    deduct_stock(load_inventory(), [{
-        "product_id": selected_order["product_id"],
-        "quantity": int(selected_order["quantity"])
-    }])
+    deduct_stock(
+    selected_order["product_id"],
+    int(selected_order["quantity"])
+)
 
     change = amount_paid - total
     now = datetime.now()
@@ -273,17 +265,13 @@ def pay_order(order_id, amount_paid, cashier):
         "cashier": cashier
     }
 
-    append_data(SALES_FILE, sale, SALES_FIELDS)
-
+    append_data(SALES_FILE, sale, fieldnames=SALES_FIELDS)
     selected_order["status"] = "Paid"
     save_data(ORDERS_FILE, orders, ORDER_FIELDS)
 
     return selected_order, total, change
 
 
-# ==========================================
-# TERMINAL MENUS
-# ==========================================
 
 # STEP 1: STAFF LOGIN
 def login():
@@ -338,33 +326,55 @@ def display_menu():
     print("6. Manage Inventory")
     print("7. Generate Sales Reports")
     print("8. View Orders")
-    print("9. Exit")
+    print("9. Menu Management")
+    print("10. Exit")
     print("=======================================")
 
 
-# ------------------------------------------
+
 # PRODUCTS
-# ------------------------------------------
 
-def view_products():
-    products = load_data(MENU_FILE)
 
-    print("\n========== PRODUCT LIST ==========")
+def view_orders():
+    orders = load_data(ORDERS_FILE)
 
-    if not products:
-        print("No products available.")
+    print("\n========== ALL CUSTOMER ORDERS ==========")
+
+    if not orders:
+        print("No orders found.")
+        print("==========================================")
         return
 
-    for product in products:
+    valid_orders = []
+
+    for order in orders:
+        # Skip repeated CSV header rows
+        if order["order_id"].strip().lower() == "order_id":
+            continue
+
+        try:
+            total = float(order["total"])
+        except (ValueError, TypeError):
+            print("Skipping invalid order record:", order)
+            continue
+
+        valid_orders.append(order)
+
         print(
-            f"ID: {product['product_id']}, "
-            f"Name: {product['name']}, "
-            f"Category: {product['category']}, "
-            f"Price: ${float(product['price']):.2f}, "
-            f"In Stock: {get_stock(product['product_id'])}"
+            f"Order ID: {order['order_id']} | "
+            f"Date: {order['date']} | "
+            f"Product: {order['product_name']} | "
+            f"Quantity: {order['quantity']} | "
+            f"Total: ${total:.2f} | "
+            f"Status: {order['status']}"
         )
 
-    print("===================================")
+    if not valid_orders:
+        print("No valid orders found.")
+
+    print("==========================================")
+
+
 
 
 def add_product():
@@ -467,32 +477,50 @@ def manage_orders():
             print("Invalid option. Try again.")
 
 
+
 def create_order():
     products = load_data(MENU_FILE)
+
+    print("\n========== AVAILABLE PRODUCTS ==========")
 
     if not products:
         print("No products available.")
         return
 
-    print("\n========== AVAILABLE PRODUCTS ==========")
+    valid_products = []
 
     for product in products:
+        # Skip repeated CSV header rows
+        if product["product_id"].strip().lower() == "product_id":
+            continue
+
+        try:
+            price = float(product["price"])
+        except (ValueError, TypeError):
+            continue
+
+        valid_products.append(product)
+
         print(
             f"{product['product_id']} - "
             f"{product['name']} - "
-            f"${float(product['price']):.2f} - "
+            f"${price:.2f} - "
             f"{get_stock(product['product_id'])} in stock"
         )
 
+    if not valid_products:
+        print("No valid products available.")
+        return
+
     product_id = get_text("Enter the product ID: ").upper()
 
-    selected_product = find_product(products, product_id)
+    selected_product = find_product(valid_products, product_id)
 
     if selected_product is None:
         print("Product not found.")
         return
 
-    if get_stock(product_id) == 0:
+    if get_stock(product_id) <= 0:
         print("Sorry, this product is out of stock.")
         return
 
@@ -501,17 +529,17 @@ def create_order():
     try:
         order = save_new_order(product_id, quantity)
     except ValueError as error:
-        print(error)
+        print("Order error:", error)
         return
 
     print("\n========== ORDER SUMMARY ==========")
-    print("Product:", order["product_name"])
-    print("Quantity:", order["quantity"])
-    print(f"Unit Price: ${float(order['unit_price']):.2f}")
-    print(f"Order Total: ${float(order['total']):.2f}")
-    print("Order saved successfully!")
-    print("Order Number:", order["order_id"])
-    print("Payment Status: Pending")
+    print("Order ID:", order["order_id"])
+    print("Product:", selected_product["name"])
+    print("Quantity:", quantity)
+    print("Total: $", order["total"])
+    print("Order created successfully!")
+
+
 
 
 def view_orders():
@@ -523,22 +551,38 @@ def view_orders():
         print("No orders found.")
         return
 
+    valid_orders = []
+
     for order in orders:
+
+        # Skip repeated CSV header rows
+        if order["order_id"].strip().lower() == "order_id":
+            continue
+
+        try:
+            total = float(order["total"])
+        except (ValueError, TypeError):
+            print("Skipping invalid order record:", order)
+            continue
+
+        valid_orders.append(order)
+
         print(
             f"Order ID: {order['order_id']} | "
             f"Date: {order['date']} | "
             f"Product: {order['product_name']} | "
             f"Quantity: {order['quantity']} | "
-            f"Total: ${float(order['total']):.2f} | "
+            f"Total: ${total:.2f} | "
             f"Status: {order['status']}"
         )
 
-    print("=========================================")
+    if not valid_orders:
+        print("No valid orders found.")
+
+    print("==========================================")
 
 
-# ------------------------------------------
 # STEP 5: PROCESS PAYMENTS
-# ------------------------------------------
 
 def process_payment():
     pending_orders = get_pending_orders()
@@ -595,31 +639,73 @@ def process_payment():
     print("=====================================")
 
 
-# ------------------------------------------
 # STEP 7: GENERATE SALES REPORTS
-# ------------------------------------------
 
 def generate_reports():
     # The reports menu lives in reports.py
     manage_reports()
 
 
-# ==========================================
 # STEP 8: MAIN PROGRAM
-# ==========================================
+
+# DISPLAY MAIN MENU
+
+def display_menu():
+    print("\n========== ANTEIKU MAIN MENU ==========")
+    print("1. View Products")
+    print("2. Add New Product")
+    print("3. Update Product")
+    print("4. Manage Orders")
+    print("5. Process Payments")
+    print("6. Manage Inventory")
+    print("7. Generate Sales Reports")
+    print("8. View Orders")
+    print("9. Menu Management")
+    print("10. Exit")
+
+
+# VIEW PRODUCTS
+
+
+def view_products():
+
+    products = load_data(MENU_FILE)
+
+    print("\n========== AVAILABLE PRODUCTS ==========")
+
+    if not products:
+        print("No products found.")
+        return
+
+    for product in products:
+        print("----------------------------------------")
+        print(f"Product ID: {product['product_id']}")
+        print(f"Name: {product['name']}")
+        print(f"Category: {product['category']}")
+        print(f"Price: ${float(product['price']):.2f}")
+
+    print("----------------------------------------")
+
+
+# STEP 9: MAIN PROGRAM
 
 def main():
     global current_user
 
+    # Staff login
     username = login()
 
-    if username is None:
-        print("Login unsuccessful. System shutting down.")
+    if not username:
+        print("Login failed. Program closing.")
         return
 
+    # Store the logged-in username
     current_user = username
+
+    # Display dashboard
     display_dashboard()
 
+    # Main menu loop
     while True:
         display_menu()
 
@@ -650,17 +736,18 @@ def main():
             view_orders()
 
         elif choice == "9":
-            print("Thank you for using Anteiku!")
+            manage_menu()
+
+        elif choice == "10":
+            print("\nThank you for using Anteiku!")
             print("Have a great day!")
             break
 
         else:
-            print("Invalid option. Please select 1-9.")
+            print("\nInvalid option. Please select 1-10.")
 
 
-# ==========================================
-# STEP 9: RUN THE PROGRAM
-# ==========================================
+# STEP 10: RUN THE PROGRAM
 
 if __name__ == "__main__":
     main()

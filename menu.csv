@@ -1,6 +1,19 @@
 product_id,name,category,price
-P001,Espresso,Coffee,350.00
-P002,Cappuccino,Coffee,500.00
-P003,Latte,Coffee,550.00
-P004,Chocolate Cake,Pastry,450.00
-P005,Croissant,Pastry,300.00
+101,Espresso,Coffee,350
+102,Americano,Coffee,450.00
+103,Cappuccino,Coffee,500.00
+104,Caffe Latte,Coffee,550
+105,Caramel Macchiato,Coffee,650
+106,Mocha,Coffee,600
+107,Vanilla Latte,Coffee,600
+108,Green Tea,Tea,350
+109,English Breakfast Tea,Tea,300
+110,Hot Chocolate,Beverages,450
+111,Blueberry Muffin,Pastries,500.00
+112,Chocolate Croissant,Pastries,350
+113,Cinnamon Roll,Pastries,400
+114,Cheesecake,Desserts,550
+115,Chocolate Brownie,Desserts,350
+product_id,name,category,price
+116,Apple Pie,Pastries,500.00
+117,Coconut Cookie,Desert,450.00

@@ -1,17 +1,8 @@
-
-# ============================================================
-# ANTEIKU COFFEE SHOP MANAGEMENT SYSTEM
-# File: helpers.py
-# Description: Reusable Input Validation and Utility Functions
-# ============================================================
-
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
 
-# ============================================================
 # SECTION 1: TEXT INPUT VALIDATION
-# ============================================================
 
 def get_text(prompt, min_length=1, max_length=None):
     """
@@ -46,9 +37,7 @@ def get_text(prompt, min_length=1, max_length=None):
         return value
 
 
-# ============================================================
 # SECTION 2: POSITIVE NUMBER VALIDATION
-# ============================================================
 
 def get_positive_number(prompt, minimum=0.01, maximum=None):
     """
@@ -83,9 +72,7 @@ def get_positive_number(prompt, minimum=0.01, maximum=None):
             print("Error: Please enter a valid numerical value.")
 
 
-# ============================================================
 # SECTION 3: POSITIVE INTEGER VALIDATION
-# ============================================================
 
 def get_positive_int(prompt, minimum=1, maximum=None):
     """
@@ -115,9 +102,7 @@ def get_positive_int(prompt, minimum=1, maximum=None):
             print("Error: Please enter a valid whole number.")
 
 
-# ============================================================
 # SECTION 4: NON-NEGATIVE NUMBER VALIDATION
-# ============================================================
 
 def get_non_negative_number(prompt):
     """
@@ -138,9 +123,7 @@ def get_non_negative_number(prompt):
             print("Error: Please enter a valid numerical value.")
 
 
-# ============================================================
 # SECTION 5: NON-NEGATIVE INTEGER VALIDATION
-# ============================================================
 
 def get_non_negative_int(prompt):
     """
@@ -161,9 +144,7 @@ def get_non_negative_int(prompt):
             print("Error: Please enter a valid whole number.")
 
 
-# ============================================================
 # SECTION 6: DATE VALIDATION
-# ============================================================
 
 def get_date(prompt, date_format="%Y-%m-%d"):
     """
@@ -193,9 +174,7 @@ def get_date(prompt, date_format="%Y-%m-%d"):
             )
 
 
-# ============================================================
 # SECTION 7: YES/NO CONFIRMATION
-# ============================================================
 
 def get_confirmation(prompt):
     """
@@ -218,9 +197,8 @@ def get_confirmation(prompt):
         print("Invalid response. Please enter Yes or No.")
 
 
-# ============================================================
 # SECTION 8: MENU CHOICE VALIDATION
-# ============================================================
+
 
 def get_menu_choice(prompt, minimum, maximum):
     """
@@ -243,9 +221,7 @@ def get_menu_choice(prompt, minimum, maximum):
             print("Invalid selection. Enter a whole number.")
 
 
-# ============================================================
 # SECTION 9: CURRENCY FORMATTING
-# ============================================================
 
 def format_currency(amount, currency_symbol="$"):
     """
@@ -267,9 +243,7 @@ def format_currency(amount, currency_symbol="$"):
         raise ValueError("Invalid amount supplied for currency formatting.")
 
 
-# ============================================================
 # SECTION 10: PHONE NUMBER VALIDATION
-# ============================================================
 
 def get_phone_number(prompt):
     """
@@ -290,7 +264,3 @@ def get_phone_number(prompt):
 
         print("Error: Enter a valid phone number (7-15 digits).")
 
-
-# ============================================================
-# END OF HELPERS MODULE
-# ============================================================

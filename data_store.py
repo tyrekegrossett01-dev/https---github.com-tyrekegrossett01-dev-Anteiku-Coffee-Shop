@@ -1,10 +1,3 @@
-
-# ==========================================
-# ANTEIKU COFFEE SHOP MANAGEMENT SYSTEM
-# File: data_store.py
-# Purpose: CSV Data Storage Functions
-# ==========================================
-
 import csv
 import os
 
@@ -18,12 +11,15 @@ def get_path(filename):
     return os.path.join(BASE_DIR, filename)
 
 
-# ------------------------------------------
-# LOAD DATA
-# ------------------------------------------
+# SECTION 1: LOAD DATA
 
 def load_data(filename):
-    """Load data from a CSV file and return a list of dictionaries."""
+    """
+    Load records from a CSV file.
+
+    Returns a list of dictionaries.
+    Returns an empty list if the file does not exist.
+    """
 
     filename = get_path(filename)
 
@@ -35,12 +31,22 @@ def load_data(filename):
         return list(reader)
 
 
-# ------------------------------------------
-# SAVE DATA
-# ------------------------------------------
+
+# SECTION 2: SAVE DATA
 
 def save_data(filename, data, fieldnames=None):
-    """Save a list of dictionaries to a CSV file."""
+    """
+    Save records to a CSV file.
+
+    Supports:
+        save_data(filename, data)
+        save_data(filename, fieldnames, data)
+    """
+
+    if isinstance(data, (list, tuple)) and data and all(
+        isinstance(item, str) for item in data
+    ):
+        data, fieldnames = fieldnames, list(data)
 
     filename = get_path(filename)
 
@@ -52,26 +58,46 @@ def save_data(filename, data, fieldnames=None):
 
     with open(filename, "w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=fieldnames)
-
         writer.writeheader()
         writer.writerows(data)
 
 
-# ------------------------------------------
-# APPEND DATA
-# ------------------------------------------
 
-def append_data(filename, data, fieldnames=None):
-    """Append one or more records to a CSV file."""
+# SECTION 3: APPEND DATA
+
+def append_data(filename, data, records=None, fieldnames=None):
+    """
+    Append records to a CSV file.
+
+    Supported formats:
+        append_data(filename, records)
+        append_data(filename, fieldnames, record)
+        append_data(filename, records, fieldnames=fieldnames)
+    """
 
     filename = get_path(filename)
 
+    # Support: append_data(filename, fieldnames, record)
+    if records is not None:
+        fieldnames = data
+        data = records
+
+    # Convert a single dictionary into a list
     if isinstance(data, dict):
         data = [data]
+
+    # Convert a single list/tuple record into a dictionary
+    elif isinstance(data, (list, tuple)) and data:
+        if all(not isinstance(item, (dict, list, tuple)) for item in data):
+            if fieldnames is None:
+                raise ValueError("Field names are required for list records.")
+
+            data = [dict(zip(fieldnames, data))]
 
     if not data:
         return
 
+    # If fieldnames were not supplied, get them from the records
     if fieldnames is None:
         fieldnames = list(data[0].keys())
 
@@ -88,3 +114,4 @@ def append_data(filename, data, fieldnames=None):
             writer.writeheader()
 
         writer.writerows(data)
+

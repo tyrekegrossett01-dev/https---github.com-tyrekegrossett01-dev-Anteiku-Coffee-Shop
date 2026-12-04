@@ -1,17 +1,3 @@
-# =========================================
-# ANTEIKU COFFEE SHOP MANAGEMENT SYSTEM
-# File: gui.py
-# Window (tkinter) version of the program
-# Owner: Tyreke (dashboard design, Phase 1 and 3), completed by Courtney
-#
-# The windows only read what the user typed and show the results.
-# All the real work is done by the SAME functions the terminal version
-# uses (main.py, inventory.py, reports.py), so both versions follow the
-# same rules and save to the same CSV files.
-#
-# Run:  python gui.py
-# =========================================
-
 import math
 import tkinter as tk
 from tkinter import ttk, messagebox
