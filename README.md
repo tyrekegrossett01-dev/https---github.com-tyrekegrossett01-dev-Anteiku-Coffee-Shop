@@ -106,8 +106,10 @@ CSV files allow information to remain available after the program closes.
 ```bash
 python main.py
 ```
-
-**Python version:** Python 3.14.5 (confirm this against the version installed on the computer used for the final demonstration).
+username	password
+admin	admin123
+staff	staff123
+Manager	Anteiku123
 
 ## G. Required Libraries
 
