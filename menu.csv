@@ -1,0 +1,18 @@
+product_id,name,category,price
+
+product_id,name,category,price
+101,Espresso,Coffee,350
+102,Americano,Coffee,400
+103,Cappuccino,Coffee,500
+104,Caffe Latte,Coffee,550
+105,Caramel Macchiato,Coffee,650
+106,Mocha,Coffee,600
+107,Vanilla Latte,Coffee,600
+108,Green Tea,Tea,350
+109,English Breakfast Tea,Tea,300
+110,Hot Chocolate,Beverages,450
+111,Blueberry Muffin,Pastries,300
+112,Chocolate Croissant,Pastries,350
+113,Cinnamon Roll,Pastries,400
+114,Cheesecake,Desserts,550
+115,Chocolate Brownie,Desserts,350
