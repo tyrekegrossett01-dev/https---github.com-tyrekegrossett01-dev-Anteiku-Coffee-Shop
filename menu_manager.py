@@ -1,10 +1,3 @@
-
-# ============================================================
-# ANTEIKU COFFEE SHOP MANAGEMENT SYSTEM
-# File: menu_manager.py
-# Description: Product and Menu Management
-# ============================================================
-
 from data_store import load_data, save_data
 from helpers import (
     get_text,

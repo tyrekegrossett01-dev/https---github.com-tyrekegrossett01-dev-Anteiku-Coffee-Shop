@@ -1,7 +1,7 @@
 from datetime import datetime
 
 # Import reusable functions
-from orders import manage_orderss
+from orders import manage_orders
 from menu_manager import manage_menu
 from data_store import load_data, save_data, append_data
 from data_store import load_data, save_data, append_data

@@ -1,5 +1,3 @@
-
-
 from data_store import load_data, append_data
 from helpers import get_text, get_positive_int
 from inventory import get_stock, deduct_stock
