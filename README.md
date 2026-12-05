@@ -9,7 +9,7 @@
 | Information | Details |
 |---|---|
 | Student 1 | Tyreke Grosset |
-| Student 1 ID | [Insert student ID] |
+| Student 1 ID |2602945 |
 | Student 2 | Courtney Welch |
 | Student 2 ID | 2510621 |
 | Course Code | CNS1001 |
@@ -279,9 +279,9 @@ We confirm that we understand the submitted work and are prepared to explain the
 
 Student 1: Tyreke Grosset
 
-Signature: ______________________________
+Signature:  T.Grosset
 
-Date: __________________
+Date:  DECEMBER 4 2026
 
 Student 2: Courtney Welch
 
